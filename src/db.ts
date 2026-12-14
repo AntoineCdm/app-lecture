@@ -1,0 +1,301 @@
+import Dexie, { type Table } from 'dexie';
+
+/** Statut de tri d'un poème : à découvrir, gardé ou viré. */
+export type Status = 'inbox' | 'kept' | 'discarded';
+
+/** Lecture vers par vers (pauses précises) ou strophe entière (intonation plus fluide). */
+export type ReadMode = 'line' | 'stanza';
+
+export interface VoiceSettings {
+  /** Identifiant de la voix système ; null = voix française par défaut. */
+  voiceURI: string | null;
+  /** Nom de la voix, pour la retrouver si l'identifiant change. */
+  voiceName?: string;
+  /** Vitesse, de 0,5 à 2 (pas de 0,05). */
+  rate: number;
+  /** Hauteur, de 0,5 à 2. */
+  pitch: number;
+  /** Pause en fin de vers, en millisecondes. */
+  linePause: number;
+  /** Pause entre deux strophes, en millisecondes. */
+  stanzaPause: number;
+  mode: ReadMode;
+}
+
+export const DEFAULT_VOICE: VoiceSettings = {
+  voiceURI: null,
+  rate: 0.9,
+  pitch: 1,
+  linePause: 350,
+  stanzaPause: 1100,
+  mode: 'line',
+};
+
+export interface Poet {
+  id?: number;
+  name: string;
+  /** Clé de tri (« Baudelaire Charles »). */
+  sortName: string;
+  voice: VoiceSettings | null;
+  createdAt: number;
+}
+
+export interface Collection {
+  id?: number;
+  poetId: number;
+  title: string;
+  year: string;
+}
+
+export interface Poem {
+  id?: number;
+  title: string;
+  poetId: number;
+  collectionId: number | null;
+  text: string;
+  status: Status;
+  /** Note de 0 (non noté) à 5. */
+  rating: number;
+  voice: VoiceSettings | null;
+  createdAt: number;
+  updatedAt: number;
+  sourceUrl: string;
+}
+
+export interface Preset {
+  id?: number;
+  name: string;
+  voice: VoiceSettings;
+}
+
+export interface Setting {
+  key: string;
+  value: unknown;
+}
+
+class PoetryDB extends Dexie {
+  poets!: Table<Poet, number>;
+  collections!: Table<Collection, number>;
+  poems!: Table<Poem, number>;
+  presets!: Table<Preset, number>;
+  settings!: Table<Setting, string>;
+
+  constructor() {
+    super('a-voix-haute');
+    this.version(1).stores({
+      poets: '++id, &name, sortName',
+      collections: '++id, poetId, [poetId+title]',
+      poems: '++id, title, poetId, collectionId, status, rating, createdAt, sourceUrl',
+      presets: '++id, &name',
+      settings: '&key',
+    });
+  }
+}
+
+export const db = new PoetryDB();
+
+/* ------------------------------------------------------------------ */
+/* Tri à la française                                                  */
+/* ------------------------------------------------------------------ */
+
+const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+export const compareFr = (a: string, b: string) => collator.compare(a, b);
+
+/** Titre sans ponctuation initiale (« … », guillemets) pour le tri. */
+export function titleSortKey(title: string): string {
+  return title.replace(/^[\s«»"'’“”….\-—–([]+/, '');
+}
+
+/** Première lettre pour l'index alphabétique (accents retirés). */
+export function initialOf(text: string): string {
+  const c = titleSortKey(text).charAt(0).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  return /[A-Z]/.test(c) ? c : '#';
+}
+
+const PARTICLES = new Set(['de', 'du', 'des', "d'", 'd’']);
+
+/** « Gérard de Nerval » → « Nerval Gérard » ; « Jean de La Fontaine » → « La Fontaine Jean ». */
+export function sortNameFor(name: string): string {
+  const tokens = name.trim().split(/\s+/);
+  if (tokens.length < 2) return name.trim();
+  let cut = tokens.length - 1;
+  for (let i = tokens.length - 2; i >= 1; i--) {
+    if (PARTICLES.has(tokens[i].toLowerCase())) {
+      cut = i + 1;
+      break;
+    }
+  }
+  return [...tokens.slice(cut), ...tokens.slice(0, cut).filter((t) => !PARTICLES.has(t.toLowerCase()))].join(' ');
+}
+
+/* ------------------------------------------------------------------ */
+/* Écritures                                                           */
+/* ------------------------------------------------------------------ */
+
+export async function getOrCreatePoet(name: string): Promise<number> {
+  const clean = name.trim() || 'Anonyme';
+  const existing = await db.poets.where('name').equalsIgnoreCase(clean).first();
+  if (existing) return existing.id!;
+  return db.poets.add({ name: clean, sortName: sortNameFor(clean), voice: null, createdAt: Date.now() });
+}
+
+export async function getOrCreateCollection(poetId: number, title: string, year = ''): Promise<number | null> {
+  const clean = title.trim();
+  if (!clean) return null;
+  const existing = await db.collections.where({ poetId, title: clean }).first();
+  if (existing) {
+    if (year && !existing.year) await db.collections.update(existing.id!, { year });
+    return existing.id!;
+  }
+  return db.collections.add({ poetId, title: clean, year: year.trim() });
+}
+
+export interface PoemInput {
+  title: string;
+  poet: string;
+  collection: string;
+  year: string;
+  text: string;
+  status: Status;
+  sourceUrl?: string;
+}
+
+export async function addPoem(input: PoemInput): Promise<number> {
+  return db.transaction('rw', db.poets, db.collections, db.poems, async () => {
+    const poetId = await getOrCreatePoet(input.poet);
+    const collectionId = await getOrCreateCollection(poetId, input.collection, input.year);
+    const now = Date.now();
+    return db.poems.add({
+      title: input.title.trim() || 'Sans titre',
+      poetId,
+      collectionId,
+      text: input.text,
+      status: input.status,
+      rating: 0,
+      voice: null,
+      createdAt: now,
+      updatedAt: now,
+      sourceUrl: input.sourceUrl ?? '',
+    });
+  });
+}
+
+export async function updatePoem(id: number, input: PoemInput): Promise<void> {
+  await db.transaction('rw', db.poets, db.collections, db.poems, async () => {
+    const before = await db.poems.get(id);
+    const poetId = await getOrCreatePoet(input.poet);
+    const collectionId = await getOrCreateCollection(poetId, input.collection, input.year);
+    await db.poems.update(id, {
+      title: input.title.trim() || 'Sans titre',
+      poetId,
+      collectionId,
+      text: input.text,
+      status: input.status,
+      updatedAt: Date.now(),
+    });
+    if (before) await cleanupOrphans(before.poetId, before.collectionId);
+  });
+}
+
+export async function deletePoem(id: number): Promise<void> {
+  await db.transaction('rw', db.poets, db.collections, db.poems, async () => {
+    const poem = await db.poems.get(id);
+    if (!poem) return;
+    await db.poems.delete(id);
+    await cleanupOrphans(poem.poetId, poem.collectionId);
+  });
+}
+
+/** Supprime le recueil / le poète devenus vides (on garde un poète qui a un réglage de voix). */
+async function cleanupOrphans(poetId: number, collectionId: number | null) {
+  if (collectionId != null && (await db.poems.where('collectionId').equals(collectionId).count()) === 0) {
+    await db.collections.delete(collectionId);
+  }
+  if ((await db.poems.where('poetId').equals(poetId).count()) === 0) {
+    const poet = await db.poets.get(poetId);
+    if (poet && !poet.voice) {
+      await db.collections.where('poetId').equals(poetId).delete();
+      await db.poets.delete(poetId);
+    }
+  }
+}
+
+export const setStatus = (id: number, status: Status) => db.poems.update(id, { status, updatedAt: Date.now() });
+export const setRating = (id: number, rating: number) => db.poems.update(id, { rating, updatedAt: Date.now() });
+
+/* ------------------------------------------------------------------ */
+/* Réglages                                                            */
+/* ------------------------------------------------------------------ */
+
+export async function getSetting<T>(key: string, fallback: T): Promise<T> {
+  const row = await db.settings.get(key);
+  return row ? (row.value as T) : fallback;
+}
+
+export const putSetting = (key: string, value: unknown) => db.settings.put({ key, value });
+
+export async function getDefaultVoice(): Promise<VoiceSettings> {
+  return { ...DEFAULT_VOICE, ...(await getSetting<Partial<VoiceSettings>>('defaultVoice', {})) };
+}
+
+export type VoiceSource = 'poem' | 'poet' | 'global';
+
+/** Réglage effectif : celui du poème, sinon celui du poète, sinon le réglage global. */
+export function resolveVoice(
+  poem: Poem | undefined,
+  poet: Poet | undefined,
+  global: VoiceSettings,
+): { voice: VoiceSettings; source: VoiceSource } {
+  if (poem?.voice) return { voice: { ...DEFAULT_VOICE, ...poem.voice }, source: 'poem' };
+  if (poet?.voice) return { voice: { ...DEFAULT_VOICE, ...poet.voice }, source: 'poet' };
+  return { voice: global, source: 'global' };
+}
+
+/** Enregistre un réglage au niveau demandé. */
+export async function saveVoice(source: VoiceSource, voice: VoiceSettings | null, poem?: Poem, poet?: Poet) {
+  if (source === 'poem' && poem?.id != null) await db.poems.update(poem.id, { voice });
+  else if (source === 'poet' && poet?.id != null) await db.poets.update(poet.id, { voice });
+  else if (source === 'global' && voice) await putSetting('defaultVoice', voice);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sauvegarde / restauration                                           */
+/* ------------------------------------------------------------------ */
+
+export interface Backup {
+  app: 'a-voix-haute';
+  version: 1;
+  exportedAt: string;
+  poets: Poet[];
+  collections: Collection[];
+  poems: Poem[];
+  presets: Preset[];
+  settings: Setting[];
+}
+
+export async function exportBackup(): Promise<Backup> {
+  return {
+    app: 'a-voix-haute',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    poets: await db.poets.toArray(),
+    collections: await db.collections.toArray(),
+    poems: await db.poems.toArray(),
+    presets: await db.presets.toArray(),
+    settings: await db.settings.toArray(),
+  };
+}
+
+export async function importBackup(data: Backup): Promise<void> {
+  if (data?.app !== 'a-voix-haute' || !Array.isArray(data.poems)) {
+    throw new Error("Ce fichier n'est pas une sauvegarde d'« À voix haute ».");
+  }
+  await db.transaction('rw', [db.poets, db.collections, db.poems, db.presets, db.settings], async () => {
+    await Promise.all([db.poets.clear(), db.collections.clear(), db.poems.clear(), db.presets.clear(), db.settings.clear()]);
+    await db.poets.bulkAdd(data.poets ?? []);
+    await db.collections.bulkAdd(data.collections ?? []);
+    await db.poems.bulkAdd(data.poems);
+    await db.presets.bulkAdd(data.presets ?? []);
+    await db.settings.bulkAdd(data.settings ?? []);
+  });
+}

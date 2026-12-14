@@ -1,0 +1,155 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, type VoiceSettings } from '../db';
+import {
+  QUALITY_LABEL,
+  findVoice,
+  fmtRate,
+  fmtSeconds,
+  frenchVoices,
+  player,
+  speechSupported,
+  useVoices,
+  voiceDisplayName,
+  voiceQuality,
+  type VoiceQuality,
+} from '../speech';
+import { toast } from '../hooks';
+import { Segmented, Stepper } from './Controls';
+import { Icon } from './Icon';
+
+const fmtPitch = (n: number) => n.toFixed(2).replace('.', ',');
+
+/** Éditeur complet d'un réglage de voix. */
+export function VoiceEditor({
+  value,
+  onChange,
+  sample,
+}: {
+  value: VoiceSettings;
+  onChange: (v: VoiceSettings) => void;
+  /** Texte lu par le bouton « Écouter ». */
+  sample: string;
+}) {
+  const all = useVoices();
+  const french = frenchVoices(all);
+  const presets = useLiveQuery(() => db.presets.orderBy('name').toArray(), [], []);
+  const set = (patch: Partial<VoiceSettings>) => onChange({ ...value, ...patch });
+  const current = findVoice(all, value);
+
+  const groups: VoiceQuality[] = ['premium', 'enhanced', 'standard', 'eloquence'];
+
+  const savePreset = async () => {
+    const name = window.prompt('Nom du préréglage (ex. « Baudelaire grave et lent ») :')?.trim();
+    if (!name) return;
+    const existing = await db.presets.where('name').equals(name).first();
+    if (existing) await db.presets.update(existing.id!, { voice: value });
+    else await db.presets.add({ name, voice: value });
+    toast(`Préréglage « ${name} » enregistré`);
+  };
+
+  return (
+    <div className="voice-editor">
+      {!speechSupported && <p className="warning">Ce navigateur ne propose pas de synthèse vocale.</p>}
+
+      <label className="field">
+        <span>Voix</span>
+        <select
+          value={value.voiceURI ?? ''}
+          onChange={(e) => {
+            const v = all.find((x) => x.voiceURI === e.target.value);
+            set({ voiceURI: v ? v.voiceURI : null, voiceName: v?.name });
+          }}
+        >
+          <option value="">Automatique (meilleure voix française)</option>
+          {groups.map((q) => {
+            const list = french.filter((v) => voiceQuality(v) === q);
+            if (!list.length) return null;
+            return (
+              <optgroup key={q} label={QUALITY_LABEL[q]}>
+                {list.map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {voiceDisplayName(v)}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
+          {value.voiceURI && !all.some((v) => v.voiceURI === value.voiceURI) && (
+            <option value={value.voiceURI}>{value.voiceName ?? value.voiceURI} (indisponible)</option>
+          )}
+        </select>
+      </label>
+      {current && (
+        <p className="hint">
+          Voix utilisée : <strong>{voiceDisplayName(current)}</strong> · {QUALITY_LABEL[voiceQuality(current)]}
+          {french.length > 0 && ` · ${french.length} voix françaises sur cet appareil`}
+        </p>
+      )}
+
+      <button type="button" className="btn secondary wide" onClick={() => player.preview(sample, value)}>
+        <Icon name="play" size={16} /> Écouter un extrait
+      </button>
+
+      <Stepper label="Vitesse" value={value.rate} min={0.5} max={2} step={0.05} format={fmtRate} onChange={(rate) => set({ rate })} />
+      <Stepper label="Hauteur de la voix" value={value.pitch} min={0.5} max={2} step={0.05} format={fmtPitch} onChange={(pitch) => set({ pitch })} />
+      <Stepper
+        label="Pause en fin de vers"
+        value={value.linePause}
+        min={0}
+        max={3000}
+        step={50}
+        format={fmtSeconds}
+        onChange={(linePause) => set({ linePause })}
+      />
+      <Stepper
+        label="Pause entre les strophes"
+        value={value.stanzaPause}
+        min={0}
+        max={6000}
+        step={100}
+        format={fmtSeconds}
+        onChange={(stanzaPause) => set({ stanzaPause })}
+      />
+
+      <div className="field">
+        <span>Lecture</span>
+        <Segmented
+          value={value.mode}
+          onChange={(mode) => set({ mode })}
+          options={[
+            { value: 'line', label: 'Vers par vers' },
+            { value: 'stanza', label: 'Strophe entière' },
+          ]}
+        />
+        <p className="hint">
+          {value.mode === 'line'
+            ? 'Chaque vers est lu séparément : pauses précises, mais intonation qui retombe à chaque fin de vers.'
+            : 'La strophe est lue d’un seul souffle : intonation plus naturelle (enjambements), pause de fin de vers ignorée.'}
+        </p>
+      </div>
+
+      <div className="field">
+        <span>Préréglages</span>
+        <div className="preset-row">
+          <select
+            value=""
+            onChange={(e) => {
+              const p = presets.find((x) => String(x.id) === e.target.value);
+              if (p) onChange({ ...p.voice });
+            }}
+          >
+            <option value="">{presets.length ? 'Appliquer un préréglage…' : 'Aucun préréglage'}</option>
+            {presets.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="btn secondary" onClick={savePreset}>
+            Enregistrer…
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

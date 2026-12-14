@@ -1,0 +1,217 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { addPoem, db, exportBackup, importBackup, putSetting, type Backup } from '../db';
+import { isIOS, isStandalone, toast, useDefaultVoice } from '../hooks';
+import { QUALITY_LABEL, frenchVoices, useVoices, voiceQuality } from '../speech';
+import { Icon } from '../components/Icon';
+import { VoiceEditor } from '../components/VoiceEditor';
+import seed from '../seed.json';
+
+export function Settings() {
+  const global = useDefaultVoice();
+  const voices = useVoices();
+  const french = frenchVoices(voices);
+  const presets = useLiveQuery(() => db.presets.orderBy('name').toArray(), [], []);
+  const stats = useLiveQuery(async () => ({
+    poems: await db.poems.count(),
+    kept: await db.poems.where('status').equals('kept').count(),
+    inbox: await db.poems.where('status').equals('inbox').count(),
+    poets: await db.poets.count(),
+  }));
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null));
+  }, []);
+
+  const counts = french.reduce<Record<string, number>>((acc, v) => {
+    const q = QUALITY_LABEL[voiceQuality(v)];
+    acc[q] = (acc[q] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const doExport = async () => {
+    const data = await exportBackup();
+    const date = new Date().toISOString().slice(0, 10);
+    const file = new File([JSON.stringify(data, null, 1)], `a-voix-haute-${date}.json`, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Sauvegarde À voix haute' });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+
+  const doImport = async (file: File) => {
+    try {
+      const data = JSON.parse(await file.text()) as Backup;
+      const n = data.poems?.length ?? 0;
+      if (!window.confirm(`Remplacer toute la bibliothèque actuelle par cette sauvegarde (${n} poèmes) ?`)) return;
+      await importBackup(data);
+      toast('Sauvegarde restaurée');
+    } catch (e) {
+      window.alert((e as Error).message || 'Fichier illisible.');
+    }
+  };
+
+  const reseed = async () => {
+    let added = 0;
+    for (const p of seed) {
+      if (await db.poems.where('sourceUrl').equals(p.sourceUrl).count()) continue;
+      await addPoem({ title: p.title, poet: p.author, collection: p.collection, year: p.year, text: p.text, status: 'inbox', sourceUrl: p.sourceUrl });
+      added++;
+    }
+    toast(added ? `${added} poèmes d’exemple ajoutés à « À découvrir »` : 'Les poèmes d’exemple sont déjà là');
+  };
+
+  return (
+    <div className="screen settings">
+      <header className="screen-head">
+        <h1>Réglages</h1>
+      </header>
+
+      <section className="group">
+        <h2>Voix par défaut</h2>
+        <p className="hint">
+          Utilisée pour tous les poèmes, sauf si un poète ou un poème a son propre réglage (bouton « Voix » sur la page d’un poème ou d’un
+          poète).
+        </p>
+        <VoiceEditor value={global} onChange={(v) => putSetting('defaultVoice', v)} sample="Souvent, pour s’amuser, les hommes d’équipage prennent des albatros, vastes oiseaux des mers." />
+      </section>
+
+      <section className="group">
+        <h2>Voix de l’iPhone</h2>
+        <p>
+          {french.length ? (
+            <>
+              {french.length} voix françaises disponibles
+              {Object.entries(counts).length > 0 && ` (${Object.entries(counts).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')})`}.
+            </>
+          ) : (
+            'Aucune voix française détectée pour le moment.'
+          )}
+        </p>
+        <details className="help" open={!counts['Premium'] && !counts['Améliorée']}>
+          <summary>Obtenir de meilleures voix (gratuit)</summary>
+          <ol>
+            <li>
+              Ouvrez <strong>Réglages</strong> › <strong>Accessibilité</strong> › <strong>Contenu énoncé</strong> › <strong>Voix</strong> ›{' '}
+              <strong>Français</strong>.
+            </li>
+            <li>
+              Choisissez une voix (Thomas, Amélie, Audrey, Aurélie, Marie…) et téléchargez sa version <strong>Améliorée</strong> ou{' '}
+              <strong>Premium</strong> (quelques centaines de Mo).
+            </li>
+            <li>Fermez complètement l’appli À voix haute puis rouvrez-la : la voix apparaît dans la liste.</li>
+          </ol>
+          <p className="hint">Les voix « Siri » ne sont pas accessibles aux applis web.</p>
+        </details>
+      </section>
+
+      {presets.length > 0 && (
+        <section className="group">
+          <h2>Préréglages</h2>
+          <ul className="list">
+            {presets.map((p) => (
+              <li key={p.id} className="row static">
+                <span className="row-main">
+                  <span className="row-title">{p.name}</span>
+                  <span className="row-sub">
+                    vitesse {p.voice.rate.toFixed(2).replace('.', ',')}× · {p.voice.mode === 'line' ? 'vers par vers' : 'strophe entière'}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={`Supprimer ${p.name}`}
+                  onClick={() => window.confirm(`Supprimer le préréglage « ${p.name} » ?`) && db.presets.delete(p.id!)}
+                >
+                  <Icon name="trash" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="group">
+        <h2>Bibliothèque</h2>
+        {stats && (
+          <p>
+            {stats.poems} poèmes ({stats.kept} gardés, {stats.inbox} à découvrir) · {stats.poets} poètes
+          </p>
+        )}
+        <div className="stack">
+          <button type="button" className="btn secondary wide" onClick={doExport}>
+            <Icon name="upload" size={18} /> Exporter une sauvegarde
+          </button>
+          <button type="button" className="btn secondary wide" onClick={() => fileRef.current?.click()}>
+            <Icon name="download" size={18} /> Restaurer une sauvegarde
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) doImport(f);
+              e.target.value = '';
+            }}
+          />
+          <button type="button" className="btn secondary wide" onClick={reseed}>
+            Ajouter les poèmes d’exemple
+          </button>
+        </div>
+        <p className="hint">
+          Vos poèmes sont enregistrés uniquement sur ce téléphone. Exportez une sauvegarde de temps en temps (dans Fichiers ou iCloud Drive).
+        </p>
+        {persisted === false && (
+          <button
+            type="button"
+            className="link-btn"
+            onClick={async () => {
+              const ok = await navigator.storage?.persist?.();
+              setPersisted(!!ok);
+              toast(ok ? 'Stockage protégé' : 'Le navigateur n’a pas accepté (normal hors écran d’accueil)');
+            }}
+          >
+            Protéger le stockage contre l’effacement automatique
+          </button>
+        )}
+      </section>
+
+      <section className="group">
+        <h2>Installation</h2>
+        {isStandalone() ? (
+          <p>✓ L’appli est installée sur l’écran d’accueil.</p>
+        ) : (
+          <>
+            <p>
+              {isIOS() ? 'Dans Safari' : 'Sur iPhone, dans Safari'}, touchez <Icon name="share" size={16} /> <strong>Partager</strong> puis{' '}
+              <strong>« Sur l’écran d’accueil »</strong>.
+            </p>
+            <p className="hint">
+              Attention : l’appli installée a sa propre mémoire, distincte de Safari. Utilisez toujours l’icône de l’écran d’accueil.
+            </p>
+          </>
+        )}
+      </section>
+
+      <p className="source center">
+        À voix haute · version {__APP_VERSION__}
+        <br />
+        Textes : Wikisource (CC BY-SA)
+      </p>
+    </div>
+  );
+}

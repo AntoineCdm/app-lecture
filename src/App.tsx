@@ -1,0 +1,159 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, resolveVoice } from './db';
+import { dismissToast, go, rememberScroll, useDefaultVoice, useRoute, useToast, type Route } from './hooks';
+import { player, usePlayer } from './speech';
+import { Icon } from './components/Icon';
+import { Discover } from './screens/Discover';
+import { Library, PoetView } from './screens/Library';
+import { Catalogue } from './screens/Catalogue';
+import { Add } from './screens/Add';
+import { PoemForm } from './screens/PoemForm';
+import { Wikisource } from './screens/Wikisource';
+import { PoemView } from './screens/PoemView';
+import { Settings } from './screens/Settings';
+
+const TABS = [
+  { path: '/', label: 'Découvrir', icon: 'discover', match: ['discover'] },
+  { path: '/bibliotheque', label: 'Bibliothèque', icon: 'library', match: ['library', 'poet'] },
+  { path: '/catalogue', label: 'Catalogue', icon: 'list', match: ['catalogue', 'poem'] },
+  { path: '/ajouter', label: 'Ajouter', icon: 'plus', match: ['add', 'new', 'wikisource', 'edit'] },
+  { path: '/reglages', label: 'Réglages', icon: 'settings', match: ['settings'] },
+];
+
+function scrollKey(route: Route): string {
+  return route.name === 'poet' ? `poet-${route.id}` : route.name;
+}
+
+export function App() {
+  const [route, hash] = useRoute();
+  const prevKey = useRef(scrollKey(route));
+  const [updateReady, setUpdateReady] = useState(false);
+
+  // Mémorise la position de défilement de l'écran qu'on quitte.
+  useEffect(() => {
+    const onHash = () => {
+      rememberScroll(prevKey.current);
+    };
+    window.addEventListener('hashchange', onHash, { capture: true });
+    return () => window.removeEventListener('hashchange', onHash, { capture: true });
+  }, []);
+  useEffect(() => {
+    prevKey.current = scrollKey(route);
+    if (!['library', 'catalogue', 'poet'].includes(route.name)) window.scrollTo(0, 0);
+  }, [hash]);
+
+  useEffect(() => {
+    const onUpdate = () => setUpdateReady(true);
+    window.addEventListener('app-update', onUpdate);
+    return () => window.removeEventListener('app-update', onUpdate);
+  }, []);
+
+  return (
+    <>
+      {updateReady && (
+        <div className="update-banner">
+          Nouvelle version disponible.
+          <button type="button" className="link-btn" onClick={() => location.reload()}>
+            Recharger
+          </button>
+        </div>
+      )}
+      <main key={hash}>{renderRoute(route)}</main>
+      <MiniPlayer route={route} />
+      <ToastView />
+      <nav className="tab-bar">
+        {TABS.map((t) => {
+          const active = t.match.includes(route.name);
+          return (
+            <button key={t.path} type="button" className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => go(t.path)}>
+              <Icon name={t.icon} size={24} filled={active && t.icon === 'discover'} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+function renderRoute(route: Route) {
+  switch (route.name) {
+    case 'discover':
+      return <Discover />;
+    case 'library':
+      return <Library />;
+    case 'poet':
+      return <PoetView id={route.id} />;
+    case 'catalogue':
+      return <Catalogue />;
+    case 'add':
+      return <Add />;
+    case 'new':
+      return <PoemForm />;
+    case 'edit':
+      return <PoemForm id={route.id} />;
+    case 'wikisource':
+      return <Wikisource />;
+    case 'poem':
+      return <PoemView id={route.id} />;
+    case 'settings':
+      return <Settings />;
+  }
+}
+
+/** Petit lecteur affiché au-dessus des onglets quand un poème est en cours ailleurs. */
+function MiniPlayer({ route }: { route: Route }) {
+  const state = usePlayer();
+  const global = useDefaultVoice();
+  const data = useLiveQuery(async () => {
+    if (state.poemId == null) return null;
+    const poem = await db.poems.get(state.poemId);
+    return poem ? { poem, poet: await db.poets.get(poem.poetId) } : null;
+  }, [state.poemId]);
+
+  const onScreen = (route.name === 'poem' && route.id === state.poemId) || route.name === 'discover';
+  if (state.poemId == null || onScreen || !data) return null;
+
+  const toggle = () => {
+    const { voice } = resolveVoice(data.poem, data.poet, global);
+    player.toggle({ poemId: data.poem.id!, title: data.poem.title, text: data.poem.text, voice });
+  };
+
+  return (
+    <div className="mini-player">
+      <button type="button" className="mini-info" onClick={() => go(`/poeme/${state.poemId}`)}>
+        <strong>{data.poem.title}</strong>
+        <small>{data.poet?.name}</small>
+      </button>
+      <button type="button" className="icon-btn" aria-label={state.playing ? 'Pause' : 'Lire'} onClick={toggle}>
+        <Icon name={state.playing ? 'pause' : 'play'} size={24} />
+      </button>
+      <button type="button" className="icon-btn" aria-label="Fermer le lecteur" onClick={() => player.close()}>
+        <Icon name="x" size={20} />
+      </button>
+    </div>
+  );
+}
+
+function ToastView() {
+  const t = useToast();
+  if (!t) return null;
+  return (
+    <div className="toast" role="status" key={t.id}>
+      <span>{t.message}</span>
+      {t.action && (
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => {
+            t.action!.run();
+            dismissToast();
+          }}
+        >
+          {t.action.label}
+        </button>
+      )}
+    </div>
+  );
+}
