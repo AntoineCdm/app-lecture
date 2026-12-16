@@ -113,7 +113,39 @@ export function Settings() {
             </li>
             <li>Fermez complètement l’appli À voix haute puis rouvrez-la : la voix apparaît dans la liste.</li>
           </ol>
+          <p className="hint">
+            iPhone en allemand : <strong>Einstellungen</strong> › <strong>Bedienungshilfen</strong> › <strong>Gesprochene Inhalte</strong> ›{' '}
+            <strong>Stimmen</strong> › <strong>Französisch</strong>.
+          </p>
           <p className="hint">Les voix « Siri » ne sont pas accessibles aux applis web.</p>
+        </details>
+        <details className="help">
+          <summary>Toutes les voix détectées ({voices.length})</summary>
+          <p className="hint">Liste brute renvoyée par Safari, toutes langues confondues. Si une voix téléchargée n’y figure pas, Safari ne la propose pas aux applis web.</p>
+          <ul className="voice-dump">
+            {voices
+              .slice()
+              .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
+              .map((v) => (
+                <li key={v.voiceURI} className={/^fr/i.test(v.lang) ? 'fr' : undefined}>
+                  <strong>{v.name}</strong> · {v.lang} · {QUALITY_LABEL[voiceQuality(v)].toLowerCase()}
+                  <br />
+                  <small>{v.voiceURI}</small>
+                </li>
+              ))}
+          </ul>
+          <button
+            type="button"
+            className="btn secondary wide"
+            onClick={() =>
+              navigator.clipboard
+                .writeText(voices.map((v) => `${v.name} | ${v.lang} | ${v.voiceURI}`).join('\n'))
+                .then(() => toast('Liste des voix copiée'))
+                .catch(() => toast('Copie impossible'))
+            }
+          >
+            Copier la liste
+          </button>
         </details>
       </section>
 

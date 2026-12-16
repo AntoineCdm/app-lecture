@@ -1121,6 +1121,30 @@ h3 {
   margin-bottom: 6px;
 }
 
+.voice-dump {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+.voice-dump li {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.08));
+  color: var(--muted, inherit);
+  overflow-wrap: anywhere;
+}
+
+.voice-dump li.fr {
+  color: inherit;
+}
+
+.voice-dump small {
+  opacity: 0.6;
+}
+
 .voice-editor .field:first-child {
   margin-top: 8px;
 }
