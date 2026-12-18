@@ -4,12 +4,14 @@ import { addPoem, db, exportBackup, importBackup, putSetting, type Backup } from
 import { isIOS, isStandalone, toast, useDefaultVoice } from '../hooks';
 import { QUALITY_LABEL, frenchVoices, useVoices, voiceQuality } from '../speech';
 import { Icon } from '../components/Icon';
+import { startAudioTest, stopAudioTest, useAudioTest } from '../audioTest';
 import { VoiceEditor } from '../components/VoiceEditor';
 import seed from '../seed.json';
 
 export function Settings() {
   const global = useDefaultVoice();
   const voices = useVoices();
+  const audioTest = useAudioTest();
   const french = frenchVoices(voices);
   const presets = useLiveQuery(() => db.presets.orderBy('name').toArray(), [], []);
   const stats = useLiveQuery(async () => ({
@@ -147,6 +149,33 @@ export function Settings() {
             Copier la liste
           </button>
         </details>
+      </section>
+
+      <section className="group">
+        <h2>Test : lecture écran éteint</h2>
+        <p className="hint">
+          Vérifie qu’un fichier audio continue à jouer écran verrouillé (indispensable pour les futures voix premium). Montez le volume, lancez le
+          test, puis <strong>verrouillez tout de suite l’iPhone</strong>. Vous devez entendre 3 séries de cloches de 15 s, de plus en plus
+          aiguës. Déverrouillez ensuite et lisez le journal.
+        </p>
+        {audioTest.running ? (
+          <button type="button" className="btn secondary wide" onClick={() => stopAudioTest()}>
+            Arrêter le test
+          </button>
+        ) : (
+          <button type="button" className="btn primary wide" onClick={startAudioTest}>
+            <Icon name="play" size={18} /> Lancer le test (45 s)
+          </button>
+        )}
+        {audioTest.log.length > 0 && (
+          <ul className="voice-dump">
+            {audioTest.log.map((l, i) => (
+              <li key={i} className="fr">
+                {l}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {presets.length > 0 && (
