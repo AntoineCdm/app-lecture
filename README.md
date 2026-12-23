@@ -9,10 +9,12 @@ Pas besoin de Mac ni de licence développeur Apple.
 - **Bibliothèque** : les poètes, rangés par nom de famille, puis leurs recueils (comme des albums) et leurs poèmes.
 - **Catalogue** : tous les titres à la suite, avec recherche (titre, poète, vers), filtres, tri et index alphabétique.
 - **Lecture** : voix françaises de l'iPhone, vitesse de 0,50× à 2,00× par pas de 0,05, hauteur, pauses en fin de vers et entre les strophes, lecture *vers par vers* ou *strophe entière*. Le vers lu est surligné ; toucher un vers lance la lecture à cet endroit.
+- **Voix Azure** (facultatif, avec sa propre clé) : voix de meilleure qualité, conçues pour continuer écran éteint. L'audio généré est gardé sur le téléphone.
+- **Lecture à la suite** : le catalogue filtré, un poète ou un recueil, jusqu'à 50 poèmes (demande une clé Azure).
 - **Réglage de voix à trois niveaux** : *ce poème* › *le poète* › *par défaut*, plus des préréglages nommés.
 - **Ajout** : recherche sur [Wikisource](https://fr.wikisource.org) (un poème ou un recueil entier), texte collé ou fichier .txt.
 - **Sauvegarde** : export et restauration de toute la bibliothèque (fichier JSON), sans la clé Azure, qui reste sur le téléphone.
-- **Hors-ligne** : une fois installée, l'appli fonctionne sans réseau (sauf la recherche Wikisource).
+- **Hors-ligne** : une fois installée, l'appli fonctionne sans réseau (sauf la recherche Wikisource et la génération de nouvel audio Azure).
 
 ## Développement
 
