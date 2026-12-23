@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { addPoem, db, DEFAULT_VOICE, exportBackup, importBackup, putSetting, type Backup } from '../src/db';
+import { addPoem, db, DEFAULT_VOICE, exportBackup, getAzureConfig, importBackup, putSetting, saveAzureConfig, type Backup } from '../src/db';
 
 const input = (title: string, poet: string) => ({
   title,
@@ -70,4 +70,15 @@ test('une sauvegarde abîmée échoue sans effacer la bibliothèque', async () =
   file.poems.push(file.poems[0]); // identifiant en double : l'écriture échoue après l'effacement
   await assert.rejects(importBackup(file));
   assert.deepEqual(await content(), before);
+});
+
+test('la clé Azure n’est jamais exportée, et une restauration la conserve', async () => {
+  await saveAzureConfig({ key: ' cle-secrete ', region: 'France Central' });
+  const file = await asFile();
+  assert.ok(!JSON.stringify(file).includes('cle-secrete'));
+
+  // Même si un fichier contient une autre clé, celle du téléphone reste en place.
+  file.settings.push({ key: 'azureSpeech', value: { key: 'autre-cle', region: 'westeurope' } });
+  await importBackup(file);
+  assert.deepEqual(await getAzureConfig(), { key: 'cle-secrete', region: 'francecentral' });
 });
