@@ -9,6 +9,11 @@
   - À chaque modification, vérifier si elle reste exacte (fichier, écran, données, fonctionnement, piège) et la corriger **dans le même commit**. Si rien n'y change, ne pas y toucher.
   - La garder courte : 60 lignes maximum, en français simple. Remplacer ou supprimer plutôt qu'ajouter. Pas d'historique (git) ni de tâches (TODO.md).
   - Si une fonction visible ou l'installation change, mettre aussi à jour [README.md](README.md).
+- **Tests : dossier `tests/`, commande `PATH=/usr/bin:$PATH npm test`.**
+  - À chaque développement, ajouter ou mettre à jour les tests de la logique modifiée (analyse, données, calculs), **dans le même commit**.
+  - Pour un bug, écrire d'abord un test qui le reproduit, puis corriger.
+  - Lancer les tests avant de pousser. Ne jamais supprimer ni affaiblir un test pour le faire passer.
+  - Ce qui ne se teste pas ainsi (affichage, voix, Safari sur iPhone) : le dire, et indiquer quoi vérifier à la main.
 
 @TODO.md
 @ARCHITECTURE.md

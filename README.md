@@ -20,6 +20,7 @@ Pas besoin de Mac ni de licence développeur Apple.
 npm install
 npm run dev       # serveur local, accessible depuis le téléphone sur le même Wi-Fi
 npm run build     # version de production dans dist/
+npm test          # tests automatiques (analyse Wikisource, restauration de sauvegarde)
 npm run seed      # régénère src/seed.json (poèmes d'exemple) depuis Wikisource
 ```
 
@@ -33,7 +34,7 @@ Voir [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Publication
 
 Chaque envoi sur la branche `main` publie l'appli sur GitHub Pages
-(workflow `.github/workflows/deploy.yml`). Dans les réglages du dépôt, *Pages* › *Source* doit être sur **GitHub Actions**.
+(workflow `.github/workflows/deploy.yml`), à condition que les tests passent. Dans les réglages du dépôt, *Pages* › *Source* doit être sur **GitHub Actions**.
 
 ## Installation sur l'iPhone
 

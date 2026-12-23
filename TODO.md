@@ -48,4 +48,5 @@ Fournisseur retenu : **Azure Speech**.
 - [x] Publication automatique sur GitHub Pages : https://antoinecdm.github.io/app-lecture/
 - [x] Liste brute des voix détectées dans Réglages, pour le diagnostic.
 - [x] Carte du code courte ([ARCHITECTURE.md](ARCHITECTURE.md)), avec la règle de mise à jour dans CLAUDE.md.
+- [x] Tests automatiques (analyse Wikisource, restauration de sauvegarde), exécutés avant chaque publication : un échec la bloque.
 - [x] Réglages : clé et région Azure stockées **uniquement sur le téléphone**, exclues de l'export et conservées à la restauration.
