@@ -28,14 +28,7 @@ Il faut Node 18 ou plus récent. Sur ce PC, le `node` par défaut est en version
 
 ### Organisation du code
 
-| Fichier | Rôle |
-|---|---|
-| `src/db.ts` | Base de données locale (IndexedDB via Dexie) : poètes, recueils, poèmes, réglages |
-| `src/speech.ts` | Moteur de lecture (synthèse vocale du navigateur), choix des voix |
-| `src/wikisource.ts` | Recherche et analyse des pages Wikisource |
-| `src/text.ts` | Découpage d'un poème en strophes et en vers |
-| `src/screens/` | Les écrans de l'appli |
-| `src/sw-template.js` | Service worker (mode hors-ligne), complété au build par `vite.config.ts` |
+Voir [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Publication
 

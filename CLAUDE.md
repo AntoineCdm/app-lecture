@@ -4,8 +4,14 @@
 - **Feuille de route : [TODO.md](TODO.md).**
   - La lire au début de chaque session.
   - La tenir à jour : cocher ce qui est fait, ajouter les nouvelles demandes, déplacer les tâches terminées dans « Fait ».
+- **Carte du code : [ARCHITECTURE.md](ARCHITECTURE.md).** Elle sert à trouver vite le bon fichier, pour Claude comme pour Antoine.
+  - La consulter avant d'explorer le code.
+  - À chaque modification, vérifier si elle reste exacte (fichier, écran, données, fonctionnement, piège) et la corriger **dans le même commit**. Si rien n'y change, ne pas y toucher.
+  - La garder courte : 60 lignes maximum, en français simple. Remplacer ou supprimer plutôt qu'ajouter. Pas d'historique (git) ni de tâches (TODO.md).
+  - Si une fonction visible ou l'installation change, mettre aussi à jour [README.md](README.md).
 
 @TODO.md
+@ARCHITECTURE.md
 
 ## Technique
 
