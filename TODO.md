@@ -47,3 +47,4 @@ Fournisseur retenu : **Azure Speech**.
 - [x] Première version de la PWA : lecture, bibliothèque par poète, catalogue, je garde / je vire, notes, import Wikisource.
 - [x] Publication automatique sur GitHub Pages : https://antoinecdm.github.io/app-lecture/
 - [x] Liste brute des voix détectées dans Réglages, pour le diagnostic.
+- [x] Carte du code courte ([ARCHITECTURE.md](ARCHITECTURE.md)), avec la règle de mise à jour dans CLAUDE.md.
