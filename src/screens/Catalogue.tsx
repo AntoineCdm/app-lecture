@@ -4,6 +4,7 @@ import { compareFr, db, initialOf, titleSortKey, type Poem } from '../db';
 import { fold, go, useRestoreScroll, useSessionState } from '../hooks';
 import { Empty, MiniStars, STATUS_LABEL } from '../components/Controls';
 import { Icon } from '../components/Icon';
+import { startQueue } from '../queue';
 
 type Filter = 'all' | 'inbox' | 'kept' | 'discarded' | 'fav';
 type Sort = 'title' | 'poet' | 'rating' | 'recent';
@@ -131,6 +132,12 @@ export function Catalogue() {
           </select>
         </label>
       </div>
+
+      {count > 1 && (
+        <button type="button" className="btn secondary wide" onClick={() => startQueue(groups.flatMap((g) => g.rows.map((r) => r.poem)))}>
+          <Icon name="play" size={16} /> Lire à la suite
+        </button>
+      )}
 
       {data && !count ? (
         <Empty title={q ? 'Aucun résultat' : 'Aucun poème ici'}>

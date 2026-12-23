@@ -1,5 +1,5 @@
 /**
- * Moteur de lecture : synthèse vocale du navigateur (voix de l'iPhone dans Safari).
+ * Moteur de secours : synthèse vocale du navigateur (voix de l'iPhone dans Safari).
  * Le poème est lu vers par vers (ou strophe par strophe), ce qui permet de surligner
  * le vers en cours et de régler précisément les pauses.
  */
@@ -114,29 +114,34 @@ interface Unit {
 export interface PlayItem {
   poemId: number;
   title: string;
+  /** Affiché sur l'écran verrouillé. */
+  poet?: string;
   text: string;
   voice: VoiceSettings;
 }
 
+/** État commun aux deux moteurs de lecture. */
 export interface PlayerState {
   poemId: number | null;
   title: string;
   playing: boolean;
   /** Vers en cours de lecture (-1 si aucun). */
   line: number;
-  /** Unité (vers ou strophe) en cours. */
-  unit: number;
-  unitCount: number;
   error: string;
+  /** Génération de l'audio Azure en cours. */
+  preparing: { done: number; total: number } | null;
+  /** Position dans une suite de poèmes. */
+  queue: { index: number; total: number } | null;
 }
 
-const INITIAL: PlayerState = { poemId: null, title: '', playing: false, line: -1, unit: 0, unitCount: 0, error: '' };
+export const INITIAL: PlayerState = { poemId: null, title: '', playing: false, line: -1, error: '', preparing: null, queue: null };
 
 type WakeLockSentinelLike = { release: () => Promise<void>; addEventListener: (t: string, f: () => void) => void };
 
-class Player {
+export class SpeechPlayer {
   private state: PlayerState = INITIAL;
-  private listeners = new Set<() => void>();
+  /** Unité (vers ou strophe) en cours. */
+  private unit = 0;
   private item: PlayItem | null = null;
   private units: Unit[] = [];
   /** Incrémenté à chaque interruption : les rappels d'une lecture annulée sont ignorés. */
@@ -146,24 +151,17 @@ class Player {
   current: SpeechSynthesisUtterance | null = null;
   private wakeLock: WakeLockSentinelLike | null = null;
 
-  constructor() {
+  constructor(private onChange: () => void) {
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => this.onVisibility());
     }
   }
 
-  subscribe = (l: () => void) => {
-    this.listeners.add(l);
-    return () => {
-      this.listeners.delete(l);
-    };
-  };
-
   getState = () => this.state;
 
   private set(patch: Partial<PlayerState>) {
     this.state = { ...this.state, ...patch };
-    this.listeners.forEach((l) => l());
+    this.onChange();
   }
 
   private buildUnits(item: PlayItem) {
@@ -210,7 +208,7 @@ class Player {
     if (fromLine != null) start = this.unitForLine(fromLine);
     else if (same && this.state.line >= 0) start = this.unitForLine(this.state.line);
     this.interrupt();
-    this.set({ poemId: item.poemId, title: item.title, playing: true, error: '', unitCount: this.units.length });
+    this.set({ poemId: item.poemId, title: item.title, playing: true, error: '' });
     this.acquireWakeLock();
     this.speakUnit(start);
   }
@@ -228,7 +226,8 @@ class Player {
 
   stop() {
     this.pause();
-    this.set({ line: -1, unit: 0 });
+    this.unit = 0;
+    this.set({ line: -1 });
   }
 
   /** Arrête et retire le poème du lecteur. */
@@ -241,12 +240,13 @@ class Player {
   /** Vers (ou strophe) précédent / suivant. */
   skip(delta: number) {
     if (!this.item || !this.units.length) return;
-    const target = Math.max(0, Math.min(this.units.length - 1, this.state.unit + delta));
+    const target = Math.max(0, Math.min(this.units.length - 1, this.unit + delta));
     if (this.state.playing) {
       this.interrupt();
       this.speakUnit(target);
     } else {
-      this.set({ unit: target, line: this.units[target].lines[0] });
+      this.unit = target;
+      this.set({ line: this.units[target].lines[0] });
     }
   }
 
@@ -257,7 +257,7 @@ class Player {
     this.item = { ...this.item, voice };
     this.buildUnits(this.item);
     const unit = this.state.line >= 0 ? this.unitForLine(this.state.line) : 0;
-    this.set({ unitCount: this.units.length, unit });
+    this.unit = unit;
     if (this.state.playing) {
       this.interrupt();
       this.speakUnit(unit);
@@ -302,7 +302,8 @@ class Player {
       return;
     }
     const unit = this.units[index];
-    this.set({ unit: index, line: unit.lines[0] });
+    this.unit = index;
+    this.set({ line: unit.lines[0] });
 
     const next = () => {
       if (this.gen !== gen) return;
@@ -335,7 +336,8 @@ class Player {
 
   private finish() {
     this.current = null;
-    this.set({ playing: false, line: -1, unit: 0 });
+    this.unit = 0;
+    this.set({ playing: false, line: -1 });
     this.releaseWakeLock();
   }
 
@@ -369,12 +371,6 @@ class Player {
     }, 400);
     this.acquireWakeLock();
   }
-}
-
-export const player = new Player();
-
-export function usePlayer(): PlayerState {
-  return useSyncExternalStore(player.subscribe, player.getState);
 }
 
 /* ------------------------------------------------------------------ */

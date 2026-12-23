@@ -730,6 +730,13 @@ h3 {
   transform: scale(0.95);
 }
 
+.player-status {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 4px 0 0;
+  text-align: center;
+}
+
 .player-error {
   color: var(--discard);
   font-size: 13px;

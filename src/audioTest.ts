@@ -7,7 +7,7 @@
  * de plus en plus aiguë d'un extrait à l'autre.
  */
 import { useSyncExternalStore } from 'react';
-import { player } from './speech';
+import { player } from './player';
 
 const RATE = 22050;
 const CLIP_SECONDS = 15;
