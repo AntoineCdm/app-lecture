@@ -19,6 +19,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Test audio écran éteint (provisoire) | `src/audioTest.ts` |
 | Apparence | `src/styles.css` (un seul fichier, divisé en sections) |
 | Mode hors-ligne | `src/sw-template.js`, complété par `vite.config.ts` |
+| Tests automatiques | `tests/` (`npm test`), lancés sur chaque pull request et avant chaque publication |
 | Poèmes d'exemple | `scripts/build-seed.ts`, qui génère `src/seed.json` |
 
 ## Écrans (`src/screens/`)
@@ -46,4 +47,4 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 - `exportBackup` exporte **toute** la table `settings` : une clé d'API rangée là partirait dans le fichier de sauvegarde. L'exclure.
 - Le cache hors-ligne change de version selon les **noms** de fichiers : remplacer un fichier de `public/` sans le renommer ne suffit pas à le mettre à jour.
 - Safari coupe la synthèse vocale quand l'écran se verrouille ; `player` garde donc l'écran allumé (Wake Lock).
-- Il n'y a pas de tests automatiques : `npm run build` vérifie les types, le reste se vérifie dans l'appli.
+- Les tests ne couvrent que l'analyse Wikisource et la sauvegarde ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.
