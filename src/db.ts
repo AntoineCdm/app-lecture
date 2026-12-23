@@ -73,12 +73,22 @@ export interface Setting {
   value: unknown;
 }
 
+/** Audio déjà généré par Azure. Propre à ce téléphone, jamais exporté. */
+export interface StoredAudio {
+  key: string;
+  data: Uint8Array;
+  /** Début de chaque vers : [index du vers, secondes]. */
+  marks: [number, number][];
+  bytes: number;
+}
+
 class PoetryDB extends Dexie {
   poets!: Table<Poet, number>;
   collections!: Table<Collection, number>;
   poems!: Table<Poem, number>;
   presets!: Table<Preset, number>;
   settings!: Table<Setting, string>;
+  audio!: Table<StoredAudio, string>;
 
   constructor() {
     super('a-voix-haute');
@@ -89,6 +99,8 @@ class PoetryDB extends Dexie {
       presets: '++id, &name',
       settings: '&key',
     });
+    // Les tables de la version 1 sont conservées telles quelles.
+    this.version(2).stores({ audio: '&key, bytes' });
   }
 }
 
@@ -244,7 +256,8 @@ export interface AzureConfig {
 const AZURE_SETTING = 'azureSpeech';
 
 /** Réglages propres à ce téléphone : jamais exportés, et conservés lors d'une restauration. */
-const LOCAL_SETTINGS = [AZURE_SETTING];
+const USAGE_SETTING = 'azureUsage';
+const LOCAL_SETTINGS = [AZURE_SETTING, USAGE_SETTING];
 const isShareable = (s: Setting) => !LOCAL_SETTINGS.includes(s.key);
 
 export const getAzureConfig = () => getSetting<AzureConfig | null>(AZURE_SETTING, null);
@@ -254,6 +267,28 @@ export const saveAzureConfig = ({ key, region }: AzureConfig) =>
   putSetting(AZURE_SETTING, { key: key.trim(), region: region.replace(/\s+/g, '').toLowerCase() });
 
 export const deleteAzureConfig = () => db.settings.delete(AZURE_SETTING);
+
+/** Caractères gratuits par mois (offre F0). */
+export const AZURE_FREE_CHARS = 500_000;
+
+interface AzureUsage {
+  /** « 2026-12 » */
+  month: string;
+  chars: number;
+}
+
+const currentMonth = () => new Date().toISOString().slice(0, 7);
+
+/** Caractères envoyés à Azure ce mois-ci depuis ce téléphone. */
+export async function getAzureUsage(): Promise<number> {
+  const usage = await getSetting<AzureUsage | null>(USAGE_SETTING, null);
+  return usage?.month === currentMonth() ? usage.chars : 0;
+}
+
+export const addAzureUsage = (chars: number) =>
+  db.transaction('rw', db.settings, async () => {
+    await putSetting(USAGE_SETTING, { month: currentMonth(), chars: (await getAzureUsage()) + chars } satisfies AzureUsage);
+  });
 
 export async function getDefaultVoice(): Promise<VoiceSettings> {
   return { ...DEFAULT_VOICE, ...(await getSetting<Partial<VoiceSettings>>('defaultVoice', {})) };

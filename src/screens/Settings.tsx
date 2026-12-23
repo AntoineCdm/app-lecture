@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { audioCacheBytes } from '../azure';
 import {
+  AZURE_FREE_CHARS,
   addPoem,
   db,
   deleteAzureConfig,
   exportBackup,
   getAzureConfig,
+  getAzureUsage,
   importBackup,
   putSetting,
   saveAzureConfig,
@@ -292,6 +295,8 @@ export function Settings() {
 /** Clé et région Azure Speech. La clé enregistrée n'est jamais réaffichée en entier. */
 function AzureSettings() {
   const saved = useLiveQuery(() => getAzureConfig(), [], null);
+  const used = useLiveQuery(() => getAzureUsage(), [], 0);
+  const cacheBytes = useLiveQuery(() => audioCacheBytes(), [], 0);
   const [key, setKey] = useState('');
   const [region, setRegion] = useState('');
 
@@ -320,8 +325,8 @@ function AzureSettings() {
     <section className="group">
       <h2>Voix Azure</h2>
       <p className="hint">
-        Préparation des futures voix en ligne : elles ne sont pas encore utilisées pour la lecture. La clé et la région restent sur ce téléphone et
-        ne sont jamais incluses dans les sauvegardes.
+        Voix de meilleure qualité, qui continuent écran éteint. Une fois la clé enregistrée, choisissez une voix « Azure » dans « Voix par
+        défaut ». La clé et la région restent sur ce téléphone et ne sont jamais incluses dans les sauvegardes.
       </p>
       <label className="field">
         <span>Clé</span>
@@ -355,6 +360,22 @@ function AzureSettings() {
           </button>
         )}
       </div>
+      <p>
+        Ce mois-ci : <strong>{used.toLocaleString('fr-FR')}</strong> caractères sur {AZURE_FREE_CHARS.toLocaleString('fr-FR')} gratuits.
+      </p>
+      <p className="hint">Estimation faite sur ce téléphone, balises de pause et de repère comprises. Le portail Azure donne le chiffre exact.</p>
+      {cacheBytes > 0 && (
+        <>
+          <p>Audio enregistré : {(cacheBytes / 1e6).toFixed(1).replace('.', ',')} Mo.</p>
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => window.confirm('Effacer l’audio enregistré ? Les poèmes devront être générés de nouveau.') && db.audio.clear()}
+          >
+            Effacer l’audio enregistré
+          </button>
+        </>
+      )}
     </section>
   );
 }

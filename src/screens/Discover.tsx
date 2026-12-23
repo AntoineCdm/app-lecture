@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, setRating, setStatus, type Status } from '../db';
 import { go, isIOS, isStandalone, toast } from '../hooks';
-import { player } from '../speech';
+import { player } from '../player';
 import { Empty, Stars } from '../components/Controls';
 import { Icon } from '../components/Icon';
-import { PoemText, usePoemPlayback } from '../components/Poem';
+import { PoemText, preparingLabel, usePoemPlayback } from '../components/Poem';
 
 export function Discover() {
   const inbox = useLiveQuery(() => db.poems.where('status').equals('inbox').sortBy('createdAt'));
@@ -111,13 +111,14 @@ export function Discover() {
             <span>Je vire</span>
           </button>
           <button type="button" className="play-btn" aria-label={playback.playing ? 'Pause' : 'Écouter'} onClick={playback.toggle}>
-            <Icon name={playback.playing ? 'pause' : 'play'} size={28} />
+            <Icon name={playback.playing || playback.preparing ? 'pause' : 'play'} size={28} />
           </button>
           <button type="button" className="decide keep" onClick={() => decide('kept')}>
             <Icon name="heart" size={22} />
             <span>Je garde</span>
           </button>
         </div>
+        {playback.preparing && <p className="player-status">{preparingLabel(playback.preparing)}</p>}
         <div className="decide-links">
           <button type="button" className="link-btn" onClick={() => go(`/poeme/${poem.id}`)}>
             Voix et vitesse…

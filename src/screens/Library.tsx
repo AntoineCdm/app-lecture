@@ -5,6 +5,7 @@ import { back, go, useRestoreScroll } from '../hooks';
 import { Empty, MiniStars } from '../components/Controls';
 import { Icon } from '../components/Icon';
 import { VoiceSheet } from '../components/VoiceSheet';
+import { startQueue } from '../queue';
 import { firstLine } from '../text';
 
 function initials(name: string) {
@@ -158,11 +159,22 @@ export function PoetView({ id }: { id: number }) {
         <Icon name="sliders" size={18} /> Voix pour tous ses poèmes{poet.voice ? ' (personnalisée)' : ''}
       </button>
 
+      {total > 1 && (
+        <button type="button" className="btn secondary wide" onClick={() => startQueue(groups.flatMap((g) => g.poems))}>
+          <Icon name="play" size={16} /> Lire tous ses poèmes à la suite
+        </button>
+      )}
+
       {groups.map((g) => (
         <section key={g.collection?.id ?? 'none'} className="album">
           <h3 className="album-title">
             {g.collection ? g.collection.title : 'Sans recueil'}
             {g.collection?.year && <span className="album-year">{g.collection.year}</span>}
+            {groups.length > 1 && g.poems.length > 1 && (
+              <button type="button" className="icon-btn" aria-label={`Lire à la suite : ${g.collection?.title ?? 'Sans recueil'}`} onClick={() => startQueue(g.poems)}>
+                <Icon name="play" size={18} />
+              </button>
+            )}
           </h3>
           <ul className="list">
             {g.poems.map((p) => (

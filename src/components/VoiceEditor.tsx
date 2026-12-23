@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, type VoiceSettings } from '../db';
+import { db, getAzureConfig, type VoiceSettings } from '../db';
+import { player } from '../player';
+import { AZURE_VOICES, isAzureVoice } from '../ssml';
 import {
   QUALITY_LABEL,
   findVoice,
   fmtRate,
   fmtSeconds,
   frenchVoices,
-  player,
   speechSupported,
   useVoices,
   voiceDisplayName,
@@ -33,6 +34,8 @@ export function VoiceEditor({
   const all = useVoices();
   const french = frenchVoices(all);
   const presets = useLiveQuery(() => db.presets.orderBy('name').toArray(), [], []);
+  const hasAzure = !!useLiveQuery(() => getAzureConfig());
+  const azure = isAzureVoice(value);
   const set = (patch: Partial<VoiceSettings>) => onChange({ ...value, ...patch });
   const current = findVoice(all, value);
 
@@ -56,11 +59,21 @@ export function VoiceEditor({
         <select
           value={value.voiceURI ?? ''}
           onChange={(e) => {
-            const v = all.find((x) => x.voiceURI === e.target.value);
-            set({ voiceURI: v ? v.voiceURI : null, voiceName: v?.name });
+            const uri = e.target.value;
+            const name = AZURE_VOICES.find((x) => x.uri === uri)?.name ?? all.find((x) => x.voiceURI === uri)?.name;
+            set({ voiceURI: name ? uri : null, voiceName: name });
           }}
         >
-          <option value="">Automatique (meilleure voix française)</option>
+          <option value="">Automatique (meilleure voix de l’iPhone)</option>
+          {(hasAzure || azure) && (
+            <optgroup label="Azure (en ligne, écran éteint)">
+              {AZURE_VOICES.map((v) => (
+                <option key={v.uri} value={v.uri}>
+                  {v.label}
+                </option>
+              ))}
+            </optgroup>
+          )}
           {groups.map((q) => {
             const list = french.filter((v) => voiceQuality(v) === q);
             if (!list.length) return null;
@@ -74,12 +87,19 @@ export function VoiceEditor({
               </optgroup>
             );
           })}
-          {value.voiceURI && !all.some((v) => v.voiceURI === value.voiceURI) && (
+          {value.voiceURI && !azure && !all.some((v) => v.voiceURI === value.voiceURI) && (
             <option value={value.voiceURI}>{value.voiceName ?? value.voiceURI} (indisponible)</option>
           )}
         </select>
       </label>
-      {current && (
+      {azure && (
+        <p className="hint">
+          La lecture continue écran éteint. Chaque poème est généré une fois, puis gardé sur ce téléphone. Seule la vitesse se change sans
+          nouvelle génération.
+        </p>
+      )}
+      {azure && !hasAzure && <p className="warning">Clé Azure absente : ajoutez-la dans Réglages. En attendant, la voix de l’iPhone est utilisée.</p>}
+      {!azure && current && (
         <p className="hint">
           Voix utilisée : <strong>{voiceDisplayName(current)}</strong> · {QUALITY_LABEL[voiceQuality(current)]}
           {french.length > 0 && ` · ${french.length} voix françaises sur cet appareil`}

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, resolveVoice } from './db';
 import { dismissToast, go, rememberScroll, useDefaultVoice, useRoute, useToast, type Route } from './hooks';
-import { player, usePlayer } from './speech';
+import { preparingLabel } from './components/Poem';
+import { player, usePlayer } from './player';
 import { Icon } from './components/Icon';
 import { Discover } from './screens/Discover';
 import { Library, PoetView } from './screens/Library';
@@ -112,22 +113,36 @@ function MiniPlayer({ route }: { route: Route }) {
     return poem ? { poem, poet: await db.poets.get(poem.poetId) } : null;
   }, [state.poemId]);
 
+  // Pendant une suite, l'écran du poème passe au poème suivant en même temps que la lecture.
+  const previousId = useRef(state.poemId);
+  useEffect(() => {
+    const before = previousId.current;
+    previousId.current = state.poemId;
+    if (state.queue && state.poemId != null && before !== state.poemId && route.name === 'poem' && route.id === before) {
+      go(`/poeme/${state.poemId}`, true);
+    }
+  }, [state.poemId]);
+
   const onScreen = (route.name === 'poem' && route.id === state.poemId) || route.name === 'discover';
   if (state.poemId == null || onScreen || !data) return null;
 
   const toggle = () => {
     const { voice } = resolveVoice(data.poem, data.poet, global);
-    player.toggle({ poemId: data.poem.id!, title: data.poem.title, text: data.poem.text, voice });
+    player.toggle({ poemId: data.poem.id!, title: data.poem.title, poet: data.poet?.name, text: data.poem.text, voice });
   };
 
   return (
     <div className="mini-player">
       <button type="button" className="mini-info" onClick={() => go(`/poeme/${state.poemId}`)}>
         <strong>{data.poem.title}</strong>
-        <small>{data.poet?.name}</small>
+        <small>
+          {state.preparing
+            ? preparingLabel(state.preparing)
+            : [data.poet?.name, state.queue && `${state.queue.index + 1} sur ${state.queue.total}`].filter(Boolean).join(' · ')}
+        </small>
       </button>
       <button type="button" className="icon-btn" aria-label={state.playing ? 'Pause' : 'Lire'} onClick={toggle}>
-        <Icon name={state.playing ? 'pause' : 'play'} size={24} />
+        <Icon name={state.playing || state.preparing ? 'pause' : 'play'} size={24} />
       </button>
       <button type="button" className="icon-btn" aria-label="Fermer le lecteur" onClick={() => player.close()}>
         <Icon name="x" size={20} />

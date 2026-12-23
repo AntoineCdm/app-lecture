@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, setRating, setStatus, type Status } from '../db';
 import { back, go } from '../hooks';
+import { azureVoiceName } from '../ssml';
 import { findVoice, useVoices, voiceDisplayName } from '../speech';
 import { Empty, Segmented, Stars } from '../components/Controls';
 import { Icon } from '../components/Icon';
@@ -38,7 +39,7 @@ export function PoemView({ id }: { id: number }) {
   }
 
   const v = findVoice(voices, playback.voice);
-  const voiceLabel = v ? voiceDisplayName(v) : 'Voix';
+  const voiceLabel = azureVoiceName(playback.voice) ?? (v ? voiceDisplayName(v) : 'Voix');
   const sample = poem.text
     .split('\n')
     .filter((l) => l.trim())

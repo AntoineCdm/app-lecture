@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { resolveVoice, saveVoice, type Poem, type Poet } from '../db';
 import { useDefaultVoice } from '../hooks';
-import { fmtRate, player, usePlayer, type PlayItem } from '../speech';
+import { player, usePlayer } from '../player';
+import { fmtRate, type PlayItem } from '../speech';
+import { isAzureVoice } from '../ssml';
 import { splitPoem } from '../text';
 import { Stepper } from './Controls';
 import { Icon } from './Icon';
@@ -11,7 +13,7 @@ export function usePoemPlayback(poem: Poem | undefined, poet: Poet | undefined) 
   const global = useDefaultVoice();
   const { voice, source } = resolveVoice(poem, poet, global);
   const state = usePlayer();
-  const item: PlayItem | null = poem?.id != null ? { poemId: poem.id, title: poem.title, text: poem.text, voice } : null;
+  const item: PlayItem | null = poem?.id != null ? { poemId: poem.id, title: poem.title, poet: poet?.name, text: poem.text, voice } : null;
   const isCurrent = poem?.id != null && state.poemId === poem.id;
 
   // Le réglage change pendant la lecture : on l'applique tout de suite.
@@ -26,11 +28,17 @@ export function usePoemPlayback(poem: Poem | undefined, poet: Poet | undefined) 
     state,
     isCurrent,
     playing: isCurrent && state.playing,
+    preparing: isCurrent ? state.preparing : null,
     toggle: () => item && player.toggle(item),
     playFrom: (line: number) => item && player.play(item, line),
     /** Modifie la vitesse au niveau du réglage actuellement en vigueur. */
     setRate: (rate: number) => saveVoice(source, { ...voice, rate }, poem, poet),
   };
+}
+
+/** « Préparation 2/8… » pendant la génération de l'audio. */
+export function preparingLabel(p: { done: number; total: number }) {
+  return p.total > 1 ? `Préparation de l’audio : ${p.done}/${p.total}…` : 'Préparation de l’audio…';
 }
 
 /** Texte du poème, vers par vers ; le vers lu est surligné, toucher un vers lance la lecture depuis là. */
@@ -81,8 +89,8 @@ export function PlayerBar({
   onVoice: () => void;
   voiceLabel: string;
 }) {
-  const { voice, state, isCurrent, playing, toggle, setRate, source } = playback;
-  const unitWord = voice.mode === 'stanza' ? 'strophe' : 'vers';
+  const { voice, state, isCurrent, playing, preparing, toggle, setRate, source } = playback;
+  const unitWord = voice.mode === 'stanza' && !isAzureVoice(voice) ? 'strophe' : 'vers';
   const sourceLabel = source === 'poem' ? 'ce poème' : source === 'poet' ? 'poète' : 'défaut';
   return (
     <div className="player-bar">
@@ -106,8 +114,8 @@ export function PlayerBar({
         >
           <Icon name="prev" size={26} />
         </button>
-        <button type="button" className="play-btn" aria-label={playing ? 'Pause' : 'Lire'} onClick={toggle}>
-          <Icon name={playing ? 'pause' : 'play'} size={30} />
+        <button type="button" className="play-btn" aria-label={playing ? 'Pause' : preparing ? 'Annuler la préparation' : 'Lire'} onClick={toggle}>
+          <Icon name={playing || preparing ? 'pause' : 'play'} size={30} />
         </button>
         <button type="button" className="icon-btn" aria-label={`${unitWord} suivant`} onClick={() => player.skip(1)} disabled={!isCurrent}>
           <Icon name="next" size={26} />
@@ -116,6 +124,12 @@ export function PlayerBar({
           <Icon name="stop" size={20} />
         </button>
       </div>
+      {preparing && <p className="player-status">{preparingLabel(preparing)}</p>}
+      {isCurrent && state.queue && !preparing && (
+        <p className="player-status">
+          Poème {state.queue.index + 1} sur {state.queue.total}
+        </p>
+      )}
       {isCurrent && state.error && <p className="player-error">{state.error}</p>}
     </div>
   );

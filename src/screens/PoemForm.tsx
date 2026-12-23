@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { addPoem, compareFr, db, deletePoem, updatePoem, type Collection, type PoemInput, type Status } from '../db';
 import { back, go, toast } from '../hooks';
-import { player } from '../speech';
+import { player } from '../player';
 import { normalizePoemText } from '../text';
 import { Segmented } from '../components/Controls';
 import { Icon } from '../components/Icon';

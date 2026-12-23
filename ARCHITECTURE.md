@@ -7,7 +7,13 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 
 | Quoi | Fichier |
 |---|---|
-| Lecture, pauses, surlignage, choix de la voix iOS | `src/speech.ts` (`player`, `findVoice`) |
+| Commandes de lecture, choix du moteur, secours | `src/player.ts` (`player`, `usePlayer`) |
+| Moteur Azure : lecture, surlignage, écran verrouillé | `src/audioPlayer.ts` |
+| Génération Azure, cache, erreurs | `src/azure.ts` |
+| Voix Azure proposées, texte envoyé (SSML), pauses | `src/ssml.ts` |
+| Assemblage des MP3, position → vers | `src/mp3.ts`, `src/timeline.ts` |
+| Lecture à la suite (coût, limite de 50) | `src/queue.ts` |
+| Moteur iOS (Web Speech), voix de l'iPhone | `src/speech.ts` (`findVoice`) |
 | Découpage en vers et strophes, nettoyage du texte lu | `src/text.ts` |
 | Données, tri par nom de famille, sauvegarde JSON | `src/db.ts` |
 | Adresses des écrans, retour, défilement, messages | `src/hooks.ts` |
@@ -37,15 +43,18 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 
 ## Fonctionnement
 
-- **Données** : base IndexedDB `a-voix-haute`, tables `poets`, `collections`, `poems`, `presets`, `settings` (clé/valeur). Tout reste sur le téléphone.
+- **Données** : base IndexedDB `a-voix-haute`, tables `poets`, `collections`, `poems`, `presets`, `settings` (clé/valeur), `audio` (cache Azure, non exporté). Tout reste sur le téléphone.
 - **Statut d'un poème** : `inbox` (à découvrir), `kept` (gardé), `discarded` (viré).
 - **Voix** : le réglage du poème l'emporte sur celui du poète, puis sur le défaut (`resolveVoice`).
-- **Lecture** : `player` lit une unité à la fois (vers ou strophe), attend la pause, puis passe à la suivante. Les écrans suivent son état avec `usePlayer()`.
+- **Moteur** : une voix `azure:…` (dans `voiceURI`) passe par Azure, toute autre par iOS. Si Azure échoue, un poème seul est lu par la voix iOS.
+- **Lecture Azure** : tous les poèmes sont générés, réunis en un seul MP3, puis lus. Changer la vitesse ne régénère rien ; tout autre réglage, si.
 
 ## Pièges
 
 - Changer les tables ou les index Dexie : passer à un nouveau numéro de `version()` et essayer avec une bibliothèque déjà remplie, pour ne pas perdre les poèmes déjà enregistrés sur le téléphone.
 - `exportBackup` exporte la table `settings`, sauf les clés listées dans `LOCAL_SETTINGS` (`src/db.ts`), qu'une restauration conserve aussi. Y ajouter tout nouveau secret (clé d'API).
 - Le cache hors-ligne change de version selon les **noms** de fichiers : remplacer un fichier de `public/` sans le renommer ne suffit pas à le mettre à jour.
-- Safari coupe la synthèse vocale quand l'écran se verrouille ; `player` garde donc l'écran allumé (Wake Lock).
-- Les tests ne couvrent que l'analyse Wikisource et la sauvegarde ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.
+- Safari coupe la synthèse vocale quand l'écran se verrouille ; `speech.ts` garde donc l'écran allumé (Wake Lock).
+- iOS n'autorise le son que pendant un appui : `AudioPlayer.unlock()` doit être appelé avant toute attente.
+- `mp3.ts` suppose le format MP3 24 kHz, 48 kbit/s, mono : changer de format dans `azure.ts` impose de l'adapter.
+- Les tests couvrent Wikisource, la sauvegarde et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.
