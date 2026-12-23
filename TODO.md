@@ -25,7 +25,7 @@ Fournisseur retenu : **Azure Speech**.
 - [ ] Vitesse au pas de 0,05 via `playbackRate` (hauteur préservée), sans régénérer l'audio.
 - [ ] Surlignage du vers en cours, calculé d'après la position de lecture (`currentTime`).
 - [ ] Media Session : titre et poète sur l'écran verrouillé, avec les boutons lecture, pause, vers précédent et vers suivant.
-- [ ] Réglages : clé et région stockées **uniquement sur le téléphone** (jamais dans le dépôt), avec un compteur des caractères consommés ce mois-ci.
+- [ ] Réglages : compteur des caractères Azure consommés ce mois-ci (après le moteur audio).
 - [ ] Choix de la voix Azure par poème, par poète ou par défaut, comme pour les voix iOS, avec le style et l'intonation SSML.
 - [ ] Garder les voix iOS comme solution de secours : hors ligne, sans clé, ou quota épuisé.
 - [ ] Test réel sur iPhone : lecture écran éteint, reprise après un appel, écouteurs Bluetooth.
@@ -48,3 +48,4 @@ Fournisseur retenu : **Azure Speech**.
 - [x] Publication automatique sur GitHub Pages : https://antoinecdm.github.io/app-lecture/
 - [x] Liste brute des voix détectées dans Réglages, pour le diagnostic.
 - [x] Carte du code courte ([ARCHITECTURE.md](ARCHITECTURE.md)), avec la règle de mise à jour dans CLAUDE.md.
+- [x] Réglages : clé et région Azure stockées **uniquement sur le téléphone**, exclues de l'export et conservées à la restauration.

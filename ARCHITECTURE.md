@@ -15,6 +15,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Texte du poème et barre de lecture | `src/components/Poem.tsx` |
 | Réglage de voix (poème, poète, défaut) et préréglages | `src/components/VoiceSheet.tsx`, `VoiceEditor.tsx` |
 | Étoiles, curseurs − / +, segments | `src/components/Controls.tsx` |
+| Clé et région Azure | `src/db.ts` (`getAzureConfig`), `src/screens/Settings.tsx` (`AzureSettings`) |
 | Import Wikisource | `src/wikisource.ts` (analyse), `src/screens/Wikisource.tsx` (écran) |
 | Test audio écran éteint (provisoire) | `src/audioTest.ts` |
 | Apparence | `src/styles.css` (un seul fichier, divisé en sections) |
@@ -43,7 +44,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 ## Pièges
 
 - Changer les tables ou les index Dexie : passer à un nouveau numéro de `version()` et essayer avec une bibliothèque déjà remplie, pour ne pas perdre les poèmes déjà enregistrés sur le téléphone.
-- `exportBackup` exporte **toute** la table `settings` : une clé d'API rangée là partirait dans le fichier de sauvegarde. L'exclure.
+- `exportBackup` exporte la table `settings`, sauf les clés listées dans `LOCAL_SETTINGS` (`src/db.ts`), qu'une restauration conserve aussi. Y ajouter tout nouveau secret (clé d'API).
 - Le cache hors-ligne change de version selon les **noms** de fichiers : remplacer un fichier de `public/` sans le renommer ne suffit pas à le mettre à jour.
 - Safari coupe la synthèse vocale quand l'écran se verrouille ; `player` garde donc l'écran allumé (Wake Lock).
 - Il n'y a pas de tests automatiques : `npm run build` vérifie les types, le reste se vérifie dans l'appli.

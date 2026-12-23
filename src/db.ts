@@ -234,6 +234,27 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
 
 export const putSetting = (key: string, value: unknown) => db.settings.put({ key, value });
 
+/** Accès au service de voix Azure Speech. */
+export interface AzureConfig {
+  key: string;
+  /** Région de la ressource, par exemple « francecentral ». */
+  region: string;
+}
+
+const AZURE_SETTING = 'azureSpeech';
+
+/** Réglages propres à ce téléphone : jamais exportés, et conservés lors d'une restauration. */
+const LOCAL_SETTINGS = [AZURE_SETTING];
+const isShareable = (s: Setting) => !LOCAL_SETTINGS.includes(s.key);
+
+export const getAzureConfig = () => getSetting<AzureConfig | null>(AZURE_SETTING, null);
+
+/** « France Central » → « francecentral », la forme attendue par Azure. */
+export const saveAzureConfig = ({ key, region }: AzureConfig) =>
+  putSetting(AZURE_SETTING, { key: key.trim(), region: region.replace(/\s+/g, '').toLowerCase() });
+
+export const deleteAzureConfig = () => db.settings.delete(AZURE_SETTING);
+
 export async function getDefaultVoice(): Promise<VoiceSettings> {
   return { ...DEFAULT_VOICE, ...(await getSetting<Partial<VoiceSettings>>('defaultVoice', {})) };
 }
@@ -282,7 +303,7 @@ export async function exportBackup(): Promise<Backup> {
     collections: await db.collections.toArray(),
     poems: await db.poems.toArray(),
     presets: await db.presets.toArray(),
-    settings: await db.settings.toArray(),
+    settings: (await db.settings.toArray()).filter(isShareable),
   };
 }
 
@@ -291,11 +312,12 @@ export async function importBackup(data: Backup): Promise<void> {
     throw new Error("Ce fichier n'est pas une sauvegarde d'« À voix haute ».");
   }
   await db.transaction('rw', [db.poets, db.collections, db.poems, db.presets, db.settings], async () => {
-    await Promise.all([db.poets.clear(), db.collections.clear(), db.poems.clear(), db.presets.clear(), db.settings.clear()]);
+    await Promise.all([db.poets.clear(), db.collections.clear(), db.poems.clear(), db.presets.clear()]);
+    await db.settings.where('key').noneOf(LOCAL_SETTINGS).delete();
     await db.poets.bulkAdd(data.poets ?? []);
     await db.collections.bulkAdd(data.collections ?? []);
     await db.poems.bulkAdd(data.poems);
     await db.presets.bulkAdd(data.presets ?? []);
-    await db.settings.bulkAdd(data.settings ?? []);
+    await db.settings.bulkAdd((data.settings ?? []).filter(isShareable));
   });
 }
