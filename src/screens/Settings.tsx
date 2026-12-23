@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { addPoem, db, exportBackup, importBackup, putSetting, type Backup } from '../db';
+import {
+  addPoem,
+  db,
+  deleteAzureConfig,
+  exportBackup,
+  getAzureConfig,
+  importBackup,
+  putSetting,
+  saveAzureConfig,
+  type Backup,
+} from '../db';
 import { isIOS, isStandalone, toast, useDefaultVoice } from '../hooks';
 import { QUALITY_LABEL, frenchVoices, useVoices, voiceQuality } from '../speech';
 import { Icon } from '../components/Icon';
@@ -151,6 +161,8 @@ export function Settings() {
         </details>
       </section>
 
+      <AzureSettings />
+
       <section className="group">
         <h2>Test : lecture écran éteint</h2>
         <p className="hint">
@@ -234,7 +246,7 @@ export function Settings() {
           </button>
         </div>
         <p className="hint">
-          Vos poèmes sont enregistrés uniquement sur ce téléphone. Exportez une sauvegarde de temps en temps (dans Fichiers ou iCloud Drive).
+          Vos poèmes sont enregistrés uniquement sur ce téléphone. Exportez une sauvegarde de temps en temps (dans Fichiers ou iCloud Drive). La clé Azure n’y figure jamais.
         </p>
         {persisted === false && (
           <button
@@ -274,5 +286,75 @@ export function Settings() {
         Textes : Wikisource (CC BY-SA)
       </p>
     </div>
+  );
+}
+
+/** Clé et région Azure Speech. La clé enregistrée n'est jamais réaffichée en entier. */
+function AzureSettings() {
+  const saved = useLiveQuery(() => getAzureConfig(), [], null);
+  const [key, setKey] = useState('');
+  const [region, setRegion] = useState('');
+
+  useEffect(() => setRegion(saved?.region ?? ''), [saved?.region]);
+
+  const save = async () => {
+    const newKey = key.trim() || saved?.key;
+    if (!newKey || !region.trim()) {
+      toast('Indiquez la clé et la région.');
+      return;
+    }
+    await saveAzureConfig({ key: newKey, region });
+    setKey('');
+    toast('Accès Azure enregistré');
+  };
+
+  const remove = async () => {
+    if (!window.confirm('Effacer la clé et la région Azure de ce téléphone ?')) return;
+    await deleteAzureConfig();
+    setKey('');
+    setRegion('');
+    toast('Accès Azure effacé');
+  };
+
+  return (
+    <section className="group">
+      <h2>Voix Azure</h2>
+      <p className="hint">
+        Préparation des futures voix en ligne : elles ne sont pas encore utilisées pour la lecture. La clé et la région restent sur ce téléphone et
+        ne sont jamais incluses dans les sauvegardes.
+      </p>
+      <label className="field">
+        <span>Clé</span>
+        <input
+          type="password"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          placeholder={saved ? `Enregistrée (…${saved.key.slice(-4)})` : 'Clé de la ressource Speech'}
+          autoComplete="off"
+        />
+      </label>
+      <label className="field">
+        <span>Région</span>
+        <input
+          value={region}
+          onChange={(e) => setRegion(e.target.value)}
+          placeholder="francecentral"
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+        />
+      </label>
+      <div className="stack">
+        <button type="button" className="btn primary wide" onClick={save}>
+          Enregistrer
+        </button>
+        {saved && (
+          <button type="button" className="btn danger wide" onClick={remove}>
+            <Icon name="trash" size={18} /> Effacer la clé
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
