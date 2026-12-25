@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { audioCacheBytes } from '../azure';
+import { audioCacheBytes, checkAccess } from '../azure';
 import {
   AZURE_FREE_CHARS,
   addPoem,
@@ -299,6 +299,7 @@ function AzureSettings() {
   const cacheBytes = useLiveQuery(() => audioCacheBytes(), [], 0);
   const [key, setKey] = useState('');
   const [region, setRegion] = useState('');
+  const [check, setCheck] = useState<{ ok: boolean; message: string } | 'running' | null>(null);
 
   useEffect(() => setRegion(saved?.region ?? ''), [saved?.region]);
 
@@ -311,6 +312,12 @@ function AzureSettings() {
     await saveAzureConfig({ key: newKey, region });
     setKey('');
     toast('Accès Azure enregistré');
+    await verify();
+  };
+
+  const verify = async () => {
+    setCheck('running');
+    setCheck(await checkAccess());
   };
 
   const remove = async () => {
@@ -318,6 +325,7 @@ function AzureSettings() {
     await deleteAzureConfig();
     setKey('');
     setRegion('');
+    setCheck(null);
     toast('Accès Azure effacé');
   };
 
@@ -355,15 +363,26 @@ function AzureSettings() {
           Enregistrer
         </button>
         {saved && (
+          <button type="button" className="btn secondary wide" onClick={verify} disabled={check === 'running'}>
+            {check === 'running' ? 'Vérification…' : 'Vérifier l’accès'}
+          </button>
+        )}
+        {saved && (
           <button type="button" className="btn danger wide" onClick={remove}>
             <Icon name="trash" size={18} /> Effacer la clé
           </button>
         )}
       </div>
+      {check && check !== 'running' && (
+        <p className={check.ok ? undefined : 'warning'} role="status">
+          {check.message}
+        </p>
+      )}
       <p>
         Ce mois-ci : <strong>{used.toLocaleString('fr-FR')}</strong> caractères sur {AZURE_FREE_CHARS.toLocaleString('fr-FR')} gratuits.
       </p>
-      <p className="hint">Estimation faite sur ce téléphone, balises de pause et de repère comprises. Le portail Azure donne le chiffre exact.</p>
+      <p className="hint">Estimation faite sur ce téléphone, balises de pause et de repère comprises. Le portail Azure donne le chiffre exact. Les voix
+        Onyx (OpenAI) peuvent avoir un autre tarif et n’existent que dans certaines régions.</p>
       {cacheBytes > 0 && (
         <>
           <p>Audio enregistré : {(cacheBytes / 1e6).toFixed(1).replace('.', ',')} Mo.</p>

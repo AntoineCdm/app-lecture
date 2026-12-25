@@ -19,6 +19,10 @@ Fournisseur retenu : **Azure Speech**.
   - 👤 Boutons de l'écran verrouillé, reprise après un appel, écouteurs Bluetooth.
   - 👤 Comparer « Vers par vers » et « Strophe entière » (enjambements).
   - 👤 Comparer le compteur de caractères des Réglages avec celui du portail Azure.
+- [~] Voix Onyx (OpenAI, par Azure) : ajoutée, à valider avec la vraie clé.
+  - Antoine n'aime pas beaucoup les voix Azure françaises ; il a créé une ressource en Suède (`swedencentral`) pour Onyx.
+  - 👤 Réglages › Voix Azure › « Vérifier l'accès », puis choisir Onyx et lire un poème : accent, pauses, surlignage estimé.
+  - 👤 Vérifier le niveau tarifaire de la nouvelle ressource : le prix d'Onyx et sa présence dans l'offre gratuite ne sont pas confirmés.
 - [ ] Style et intonation (SSML `express-as`) : vérifier d'abord quels styles existent pour les voix françaises.
 - [ ] Retirer le test « lecture écran éteint » des Réglages une fois le moteur validé.
   - Journal du 23/12/2026 : 3 extraits enchaînés, écran verrouillé, mais l'extrait 2 n'a duré que 5 s au lieu de 15 (cause inconnue).

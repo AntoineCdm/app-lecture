@@ -1,7 +1,8 @@
 /** Génération de l'audio par Azure Speech, avec cache : un même texte n'est jamais payé deux fois. */
-import { addAzureUsage, db, getAzureConfig, type AzureConfig, type VoiceSettings } from './db';
+import { addAzureUsage, db, DEFAULT_VOICE, getAzureConfig, type AzureConfig, type VoiceSettings } from './db';
 import { audioFrames, concat, secondsOf, silence } from './mp3';
-import { audioKey, buildChunks } from './ssml';
+import { estimateMarks, findGaps } from './align';
+import { audioKey, AZURE_VOICES, buildChunks, isOpenAiVoice, type Chunk } from './ssml';
 import type { Clip, Mark } from './timeline';
 
 export class AzureError extends Error {
@@ -16,12 +17,29 @@ export class AzureError extends Error {
 
 /** Traduit les messages techniques du service. */
 export function explain(details: string): AzureError {
+  if (/unsupported voice|voice.*not (found|supported)/i.test(details)) {
+    return new AzureError('Cette voix n’est pas proposée dans la région de votre ressource Azure.');
+  }
   if (/quota/i.test(details)) return new AzureError('Quota Azure épuisé.');
   if (/429|too many requests|throttl/i.test(details)) return new AzureError('Azure limite le nombre de demandes par minute.', true);
   if (/401|403|authentication|forbidden|1006/i.test(details)) {
     return new AzureError('Azure ne répond pas : vérifiez la clé, la région et la connexion.');
   }
   return new AzureError(`Erreur Azure : ${details.slice(0, 160) || 'inconnue'}`);
+}
+
+/** Sans repères fournis par la voix, les débuts de vers sont estimés d'après l'audio. */
+async function withMarks(clip: Clip, chunk: Chunk): Promise<Clip> {
+  if (clip.marks.length) return clip;
+  let gaps: ReturnType<typeof findGaps> = [];
+  try {
+    // decodeAudioData vide le tampon qu'on lui confie : on lui donne une copie.
+    const audio = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(clip.data.slice().buffer as ArrayBuffer);
+    gaps = findGaps(audio.getChannelData(0), audio.sampleRate);
+  } catch (e) {
+    console.warn('Analyse des silences impossible :', e);
+  }
+  return { ...clip, marks: estimateMarks(chunk.lines, secondsOf(clip.data), gaps) };
 }
 
 async function synthesize(ssml: string, cfg: AzureConfig): Promise<Clip> {
@@ -85,8 +103,9 @@ export async function getClip(
   let at = 0;
   for (const chunk of chunks) {
     if (cancelled()) return null;
-    const clip = await synthesizeWithRetry(chunk.ssml, cfg, cancelled);
+    const raw = await synthesizeWithRetry(chunk.ssml, cfg, cancelled);
     await addAzureUsage(chunk.chars);
+    const clip = await withMarks(raw, chunk);
     clip.marks.forEach(([line, s]) => marks.push([line, at + s]));
     const gap = silence(chunk.pauseAfter / 1000);
     parts.push(clip.data, gap);
@@ -97,6 +116,30 @@ export async function getClip(
   await db.audio.put({ key, data, marks, bytes: data.length }).catch((e) => console.warn('Cache audio :', e));
   return { data, marks };
 }
+
+/** Essaie vraiment la clé et la région enregistrées, sans passer par le cache (quelques caractères facturés). */
+export async function checkAccess(): Promise<{ ok: boolean; message: string }> {
+  const cfg = await getAzureConfig();
+  if (!cfg) return { ok: false, message: 'Aucune clé enregistrée.' };
+  const attempt = async (uri: string) => {
+    const [chunk] = buildChunks('Bonjour.', { ...DEFAULT_VOICE, voiceURI: uri });
+    try {
+      await synthesize(chunk.ssml, cfg);
+      await addAzureUsage(chunk.chars);
+      return '';
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+  const where = `région « ${cfg.region} », clé …${cfg.key.slice(-4)}`;
+  const onyx = await attempt(AZURE_VOICES.find(isOnyx)!.uri);
+  if (!onyx) return { ok: true, message: `Accès validé (${where}). La voix Onyx est disponible.` };
+  const standard = await attempt(AZURE_VOICES[0].uri);
+  if (!standard) return { ok: true, message: `Accès validé (${where}), mais la voix Onyx a été refusée : ${onyx}` };
+  return { ok: false, message: `Accès refusé (${where}). ${standard}` };
+}
+
+const isOnyx = (v: { uri: string }) => isOpenAiVoice({ voiceURI: v.uri });
 
 /** Ce qu'il reste à générer pour lire ces poèmes. */
 export async function pendingCost(items: { text: string; voice: VoiceSettings }[]): Promise<{ poems: number; chars: number }> {
