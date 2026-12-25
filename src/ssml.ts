@@ -9,12 +9,22 @@ export interface AzureVoice {
   uri: string;
   name: string;
   label: string;
+  /** Voix OpenAI proposée par Azure : ni repères, ni réglage de hauteur. */
+  openai?: boolean;
 }
 
 const voice = (id: string, name: string, detail: string): AzureVoice => ({
   uri: `${PREFIX}fr-FR-${id}`,
   name: `${name} (Azure)`,
   label: `${name} · ${detail}`,
+});
+
+/** Azure les range sous « en-US », mais elles lisent la langue du texte. */
+const openaiVoice = (id: string, name: string): AzureVoice => ({
+  uri: `${PREFIX}en-US-${id}`,
+  name: `${name} (Azure)`,
+  label: `${name} · homme · OpenAI`,
+  openai: true,
 });
 
 export const AZURE_VOICES: AzureVoice[] = [
@@ -35,7 +45,11 @@ export const AZURE_VOICES: AzureVoice[] = [
   voice('MauriceNeural', 'Maurice', 'homme'),
   voice('YvesNeural', 'Yves', 'homme'),
   voice('EloiseNeural', 'Éloïse', 'enfant'),
+  openaiVoice('OnyxMultilingualNeural', 'Onyx'),
+  openaiVoice('OnyxMultilingualNeuralHD', 'Onyx HD'),
 ];
+
+export const isOpenAiVoice = (v: Pick<VoiceSettings, 'voiceURI'>) => !!AZURE_VOICES.find((x) => x.uri === v.voiceURI)?.openai;
 
 export const isAzureVoice = (v: Pick<VoiceSettings, 'voiceURI'>) => !!v.voiceURI?.startsWith(PREFIX);
 
@@ -48,6 +62,14 @@ export function toAzure(v: VoiceSettings, fallback: VoiceSettings): VoiceSetting
   return { ...v, voiceURI: uri, voiceName: AZURE_VOICES.find((x) => x.uri === uri)?.name };
 }
 
+/** Un vers envoyé à la voix. */
+export interface SpokenLine {
+  index: number;
+  chars: number;
+  /** Pause demandée avant ce vers, en millisecondes. */
+  pause: number;
+}
+
 /** Une requête Azure : une partie du poème, avec un repère au début de chaque vers. */
 export interface Chunk {
   ssml: string;
@@ -55,6 +77,7 @@ export interface Chunk {
   chars: number;
   /** Silence à ajouter après cette partie, en millisecondes. */
   pauseAfter: number;
+  lines: SpokenLine[];
 }
 
 /** Azure coupe l'audio à 10 minutes par requête : les longs poèmes sont envoyés en plusieurs parties. */
@@ -69,6 +92,8 @@ const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').
  */
 export function buildChunks(text: string, v: VoiceSettings): Chunk[] {
   const chunks: Chunk[] = [];
+  const openai = isOpenAiVoice(v);
+  let lines: SpokenLine[] = [];
   let body = '';
   let size = 0;
   /** Pause due avant le prochain vers lu (null au tout début). */
@@ -77,12 +102,14 @@ export function buildChunks(text: string, v: VoiceSettings): Chunk[] {
   const flush = (pauseAfter: number) => {
     if (!body) return;
     const pitch = Math.round((Math.min(1.5, Math.max(0.5, v.pitch)) - 1) * 100);
-    const inner = pitch ? `<prosody pitch="${pitch > 0 ? '+' : ''}${pitch}%">${body}</prosody>` : body;
+    const inner = pitch && !openai ? `<prosody pitch="${pitch > 0 ? '+' : ''}${pitch}%">${body}</prosody>` : body;
     chunks.push({
       ssml: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fr-FR"><voice name="${v.voiceURI!.slice(PREFIX.length)}">${inner}</voice></speak>`,
       chars: [...inner].length,
       pauseAfter,
+      lines,
     });
+    lines = [];
     body = '';
     size = 0;
   };
@@ -95,7 +122,8 @@ export function buildChunks(text: string, v: VoiceSettings): Chunk[] {
         if (size > HARD_LIMIT || (i === 0 && size > SOFT_LIMIT)) flush(pause);
         else body += pause ? `<break time="${pause}ms"/>` : ' ';
       }
-      body += `<bookmark mark="${line.index}"/>${escapeXml(spoken)}`;
+      lines.push({ index: line.index, chars: spoken.length, pause: body ? (pause ?? 0) : 0 });
+      body += (openai ? '' : `<bookmark mark="${line.index}"/>`) + escapeXml(spoken);
       size += spoken.length;
       pause = v.mode === 'line' ? v.linePause : 0;
     });

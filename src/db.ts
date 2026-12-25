@@ -260,11 +260,35 @@ const USAGE_SETTING = 'azureUsage';
 const LOCAL_SETTINGS = [AZURE_SETTING, USAGE_SETTING];
 const isShareable = (s: Setting) => !LOCAL_SETTINGS.includes(s.key);
 
-export const getAzureConfig = () => getSetting<AzureConfig | null>(AZURE_SETTING, null);
+/** Noms français du portail Azure → identifiant. */
+const REGION_NAMES: Record<string, string> = {
+  suedecentrale: 'swedencentral',
+  suedecentre: 'swedencentral',
+  suedecentral: 'swedencentral',
+  centredelasuede: 'swedencentral',
+  francecentre: 'francecentral',
+  centredelafrance: 'francecentral',
+  europeouest: 'westeurope',
+  europedelouest: 'westeurope',
+};
 
-/** « France Central » → « francecentral », la forme attendue par Azure. */
+/** Accepte « Sweden Central », « Suède centrale » ou l'adresse du point de terminaison ; renvoie « swedencentral ». */
+export function normalizeRegion(input: string): string {
+  const host = input.trim().match(/^https?:\/\/([^./]+)/i)?.[1] ?? input;
+  const id = host
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  return REGION_NAMES[id] ?? id;
+}
+
+export async function getAzureConfig(): Promise<AzureConfig | null> {
+  const saved = await getSetting<AzureConfig | null>(AZURE_SETTING, null);
+  return saved && { ...saved, region: normalizeRegion(saved.region) };
+}
+
 export const saveAzureConfig = ({ key, region }: AzureConfig) =>
-  putSetting(AZURE_SETTING, { key: key.trim(), region: region.replace(/\s+/g, '').toLowerCase() });
+  putSetting(AZURE_SETTING, { key: key.trim(), region: normalizeRegion(region) });
 
 export const deleteAzureConfig = () => db.settings.delete(AZURE_SETTING);
 

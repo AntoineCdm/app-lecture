@@ -8,10 +8,11 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Quoi | Fichier |
 |---|---|
 | Commandes de lecture, choix du moteur, secours | `src/player.ts` (`player`, `usePlayer`) |
-| Moteur Azure : lecture, surlignage, écran verrouillé | `src/audioPlayer.ts` |
+| Moteur Azure : lecture, surlignage, écran verrouillé | `src/audioPlayer.ts` (test provisoire : `src/audioTest.ts`) |
 | Génération Azure, cache, erreurs | `src/azure.ts` |
 | Voix Azure proposées, texte envoyé (SSML), pauses | `src/ssml.ts` |
 | Assemblage des MP3, position → vers | `src/mp3.ts`, `src/timeline.ts` |
+| Début des vers sans repères (voix OpenAI) | `src/align.ts` |
 | Lecture à la suite (coût, limite de 50) | `src/queue.ts` |
 | Moteur iOS (Web Speech), voix de l'iPhone | `src/speech.ts` (`findVoice`) |
 | Découpage en vers et strophes, nettoyage du texte lu | `src/text.ts` |
@@ -21,9 +22,8 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Texte du poème et barre de lecture | `src/components/Poem.tsx` |
 | Réglage de voix (poème, poète, défaut) et préréglages | `src/components/VoiceSheet.tsx`, `VoiceEditor.tsx` |
 | Étoiles, curseurs − / +, segments | `src/components/Controls.tsx` |
-| Clé et région Azure | `src/db.ts` (`getAzureConfig`), `src/screens/Settings.tsx` (`AzureSettings`) |
+| Clé et région Azure, vérification | `src/db.ts` (`getAzureConfig`), `src/azure.ts` (`checkAccess`), `src/screens/Settings.tsx` (`AzureSettings`) |
 | Import Wikisource | `src/wikisource.ts` (analyse), `src/screens/Wikisource.tsx` (écran) |
-| Test audio écran éteint (provisoire) | `src/audioTest.ts` |
 | Apparence | `src/styles.css` (un seul fichier, divisé en sections) |
 | Mode hors-ligne | `src/sw-template.js`, complété par `vite.config.ts` |
 | Tests automatiques | `tests/` (`npm test`), lancés sur chaque pull request et avant chaque publication |
@@ -47,7 +47,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 - **Statut d'un poème** : `inbox` (à découvrir), `kept` (gardé), `discarded` (viré).
 - **Voix** : le réglage du poème l'emporte sur celui du poète, puis sur le défaut (`resolveVoice`).
 - **Moteur** : une voix `azure:…` (dans `voiceURI`) passe par Azure, toute autre par iOS. Si Azure échoue, un poème seul est lu par la voix iOS.
-- **Lecture Azure** : tous les poèmes sont générés, réunis en un seul MP3, puis lus. Changer la vitesse ne régénère rien ; tout autre réglage, si.
+- **Lecture Azure** : tous les poèmes sont générés, réunis en un seul MP3, puis lus. Changer la vitesse ne régénère rien ; tout autre réglage, si. Les voix OpenAI (Onyx) refusent repères et hauteur : leur surlignage est estimé.
 
 ## Pièges
 

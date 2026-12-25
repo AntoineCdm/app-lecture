@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, getAzureConfig, type VoiceSettings } from '../db';
 import { player } from '../player';
-import { AZURE_VOICES, isAzureVoice } from '../ssml';
+import { AZURE_VOICES, isAzureVoice, isOpenAiVoice } from '../ssml';
 import {
   QUALITY_LABEL,
   findVoice,
@@ -111,7 +111,11 @@ export function VoiceEditor({
       </button>
 
       <Stepper label="Vitesse" value={value.rate} min={0.5} max={2} step={0.05} format={fmtRate} onChange={(rate) => set({ rate })} />
-      <Stepper label="Hauteur de la voix" value={value.pitch} min={0.5} max={2} step={0.05} format={fmtPitch} onChange={(pitch) => set({ pitch })} />
+      {isOpenAiVoice(value) ? (
+        <p className="hint">Avec Onyx, la hauteur n’est pas réglable et le surlignage des vers est estimé.</p>
+      ) : (
+        <Stepper label="Hauteur de la voix" value={value.pitch} min={0.5} max={2} step={0.05} format={fmtPitch} onChange={(pitch) => set({ pitch })} />
+      )}
       <Stepper
         label="Pause en fin de vers"
         value={value.linePause}
