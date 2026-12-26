@@ -2,7 +2,7 @@
 import { addAzureUsage, db, DEFAULT_VOICE, getAzureConfig, type AzureConfig, type VoiceSettings } from './db';
 import { audioFrames, concat, secondsOf, silence } from './mp3';
 import { estimateMarks, findGaps } from './align';
-import { audioKey, AZURE_VOICES, buildChunks, isOpenAiVoice, type Chunk } from './ssml';
+import { audioKey, AZURE_VOICES, buildChunks, type Chunk } from './ssml';
 import type { Clip, Mark } from './timeline';
 
 export class AzureError extends Error {
@@ -10,6 +10,8 @@ export class AzureError extends Error {
   constructor(
     message: string,
     readonly retry = false,
+    /** Message d'origine du service, pour le diagnostic. */
+    readonly details = '',
   ) {
     super(message);
   }
@@ -18,12 +20,15 @@ export class AzureError extends Error {
 /** Traduit les messages techniques du service. */
 export function explain(details: string): AzureError {
   if (/unsupported voice|voice.*not (found|supported)/i.test(details)) {
-    return new AzureError('Cette voix n’est pas proposée dans la région de votre ressource Azure.');
+    return new AzureError('Cette voix n’est pas proposée dans la région de votre ressource Azure.', false, details);
   }
-  if (/quota/i.test(details)) return new AzureError('Quota Azure épuisé.');
-  if (/429|too many requests|throttl/i.test(details)) return new AzureError('Azure limite le nombre de demandes par minute.', true);
+  // Avant « quota » : le texte d'une erreur 429 peut contenir ce mot.
+  if (/\b429\b|too many requests|throttl/i.test(details)) {
+    return new AzureError('Azure refuse pour l’instant (erreur 429) : voix saturée dans cette région, ou trop de demandes.', true, details);
+  }
+  if (/quota/i.test(details)) return new AzureError('Quota Azure épuisé.', false, details);
   if (/401|403|authentication|forbidden|1006/i.test(details)) {
-    return new AzureError('Azure ne répond pas : vérifiez la clé, la région et la connexion.');
+    return new AzureError('Azure ne répond pas : vérifiez la clé, la région et la connexion.', false, details);
   }
   return new AzureError(`Erreur Azure : ${details.slice(0, 160) || 'inconnue'}`);
 }
@@ -69,17 +74,24 @@ async function synthesize(ssml: string, cfg: AzureConfig): Promise<Clip> {
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** L'offre gratuite accepte 20 demandes par minute : au-delà, on patiente. */
-async function synthesizeWithRetry(ssml: string, cfg: AzureConfig, cancelled: () => boolean): Promise<Clip> {
+/**
+ * L'erreur 429 a deux causes : trop de demandes par minute (20 en offre gratuite), ou une voix momentanément
+ * saturée dans la région. Dans les deux cas, on réessaie en attendant de plus en plus.
+ */
+export async function withRetry<T>(run: () => Promise<T>, delays: number[], cancelled = () => false): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await synthesize(ssml, cfg);
+      return await run();
     } catch (e) {
-      if (!(e instanceof AzureError && e.retry) || attempt >= 4 || cancelled()) throw e;
-      await wait(15_000);
+      if (!(e instanceof AzureError && e.retry) || attempt >= delays.length || cancelled()) throw e;
+      await wait(delays[attempt]);
+      if (cancelled()) throw e;
     }
   }
 }
+
+const GENERATION_DELAYS = [3_000, 8_000, 15_000, 30_000];
+const CHECK_DELAYS = [2_000, 5_000, 10_000];
 
 /** Audio d'un texte : depuis le cache, sinon généré. `cacheOnly` renvoie null plutôt que d'appeler Azure. */
 export async function getClip(
@@ -103,7 +115,7 @@ export async function getClip(
   let at = 0;
   for (const chunk of chunks) {
     if (cancelled()) return null;
-    const raw = await synthesizeWithRetry(chunk.ssml, cfg, cancelled);
+    const raw = await withRetry(() => synthesize(chunk.ssml, cfg), GENERATION_DELAYS, cancelled);
     await addAzureUsage(chunk.chars);
     const clip = await withMarks(raw, chunk);
     clip.marks.forEach(([line, s]) => marks.push([line, at + s]));
@@ -124,22 +136,24 @@ export async function checkAccess(): Promise<{ ok: boolean; message: string }> {
   const attempt = async (uri: string) => {
     const [chunk] = buildChunks('Bonjour.', { ...DEFAULT_VOICE, voiceURI: uri });
     try {
-      await synthesize(chunk.ssml, cfg);
+      await withRetry(() => synthesize(chunk.ssml, cfg), CHECK_DELAYS);
       await addAzureUsage(chunk.chars);
       return '';
     } catch (e) {
-      return (e as Error).message;
+      const { message, details } = e as AzureError;
+      return details ? `${message} Réponse d’Azure : « ${details.slice(0, 200)} »` : message;
     }
   };
   const where = `région « ${cfg.region} », clé …${cfg.key.slice(-4)}`;
-  const onyx = await attempt(AZURE_VOICES.find(isOnyx)!.uri);
-  if (!onyx) return { ok: true, message: `Accès validé (${where}). La voix Onyx est disponible.` };
+  const results: { name: string; error: string }[] = [];
+  for (const v of AZURE_VOICES.filter((x) => x.openai)) results.push({ name: v.name, error: await attempt(v.uri) });
+  const accepted = results.filter((r) => !r.error).map((r) => r.name);
+  const refused = results.filter((r) => r.error).map((r) => `${r.name} refusée : ${r.error}`);
+  if (accepted.length) return { ok: true, message: [`Accès validé (${where}). Disponible : ${accepted.join(', ')}.`, ...refused].join('\n') };
   const standard = await attempt(AZURE_VOICES[0].uri);
-  if (!standard) return { ok: true, message: `Accès validé (${where}), mais la voix Onyx a été refusée : ${onyx}` };
+  if (!standard) return { ok: true, message: [`Accès validé (${where}) avec les voix françaises.`, ...refused].join('\n') };
   return { ok: false, message: `Accès refusé (${where}). ${standard}` };
 }
-
-const isOnyx = (v: { uri: string }) => isOpenAiVoice({ voiceURI: v.uri });
 
 /** Ce qu'il reste à générer pour lire ces poèmes. */
 export async function pendingCost(items: { text: string; voice: VoiceSettings }[]): Promise<{ poems: number; chars: number }> {

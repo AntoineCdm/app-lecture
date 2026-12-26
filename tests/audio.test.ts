@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import Dexie from 'dexie';
-import { explain, getClip, pendingCost } from '../src/azure';
+import { AzureError, explain, getClip, pendingCost, withRetry } from '../src/azure';
 import { addAzureUsage, db, DEFAULT_VOICE, exportBackup, getAzureUsage, putSetting } from '../src/db';
 import { audioFrames, secondsOf, silence } from '../src/mp3';
 import { audioKey, buildChunks, toAzure } from '../src/ssml';
@@ -108,8 +108,26 @@ test('compte les caractères du mois en cours, hors sauvegarde', async () => {
 
 test('seule la limite de débit donne lieu à un nouvel essai', () => {
   assert.equal(explain('websocket error code: 429 Too Many Requests').retry, true);
+  assert.equal(explain('429: you have exceeded the quota or rate of requests').retry, true);
   assert.equal(explain('Quota exceeded').retry, false);
+  assert.equal(explain('Request id a4291b failed').retry, false);
   assert.match(explain('Unable to contact server. StatusCode: 1006').message, /clé/);
+});
+
+test('réessaie une erreur 429, puis abandonne ; n’insiste pas sur une autre erreur', async () => {
+  let calls = 0;
+  const failing = (times: number, retry: boolean) => async () => {
+    if (++calls <= times) throw new AzureError('refus', retry);
+    return 'ok';
+  };
+  assert.equal(await withRetry(failing(2, true), [1, 1]), 'ok');
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(withRetry(failing(9, true), [1, 1]), /refus/);
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(withRetry(failing(9, false), [1, 1]), /refus/);
+  assert.equal(calls, 1);
 });
 
 test('une bibliothèque de la version 1 garde ses poèmes après la mise à jour', async () => {
