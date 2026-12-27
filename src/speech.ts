@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import type { VoiceSettings } from './db';
+import { hiddenVoices } from './hiddenVoices';
 import { speakable, splitPoem } from './text';
 
 export const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -58,6 +59,9 @@ export function voiceQuality(v: SpeechSynthesisVoice): VoiceQuality {
   return 'standard';
 }
 
+/** De la meilleure à la moins bonne. */
+export const VOICE_QUALITIES: VoiceQuality[] = ['premium', 'enhanced', 'standard', 'eloquence'];
+
 export const QUALITY_LABEL: Record<VoiceQuality, string> = {
   premium: 'Premium',
   enhanced: 'Améliorée',
@@ -87,15 +91,16 @@ export function voiceDisplayName(v: SpeechSynthesisVoice): string {
   return region && region.toUpperCase() !== 'FR' ? `${name} (${region.toUpperCase()})` : name;
 }
 
-/** Retrouve la voix choisie ; sinon la meilleure voix française disponible. */
-export function findVoice(all: SpeechSynthesisVoice[], s: Pick<VoiceSettings, 'voiceURI' | 'voiceName'>) {
+/** Retrouve la voix choisie, même masquée ; sinon la meilleure voix française non masquée. */
+export function findVoice(all: SpeechSynthesisVoice[], s: Pick<VoiceSettings, 'voiceURI' | 'voiceName'>, hidden: ReadonlySet<string>) {
   if (s.voiceURI) {
     const exact = all.find((v) => v.voiceURI === s.voiceURI);
     if (exact) return exact;
     const byName = s.voiceName && all.find((v) => v.name === s.voiceName);
     if (byName) return byName;
   }
-  return frenchVoices(all)[0] ?? null;
+  const french = frenchVoices(all);
+  return french.find((v) => !hidden.has(v.voiceURI)) ?? french[0] ?? null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -276,7 +281,7 @@ export class SpeechPlayer {
 
   private makeUtterance(text: string, voice: VoiceSettings) {
     const u = new SpeechSynthesisUtterance(text);
-    const v = findVoice(voices, voice);
+    const v = findVoice(voices, voice, hiddenVoices());
     if (v) {
       u.voice = v;
       u.lang = v.lang;

@@ -318,6 +318,18 @@ export async function getDefaultVoice(): Promise<VoiceSettings> {
   return { ...DEFAULT_VOICE, ...(await getSetting<Partial<VoiceSettings>>('defaultVoice', {})) };
 }
 
+const HIDDEN_VOICES_SETTING = 'hiddenVoices';
+
+/** Identifiants des voix masquées (Azure et iPhone). */
+export const getHiddenVoices = () => getSetting<string[]>(HIDDEN_VOICES_SETTING, []);
+
+/** Masque ou réaffiche des voix, sans changer les autres. */
+export const setVoicesHidden = (uris: string[], hide: boolean) =>
+  db.transaction('rw', db.settings, async () => {
+    const others = (await getHiddenVoices()).filter((u) => !uris.includes(u));
+    await putSetting(HIDDEN_VOICES_SETTING, hide ? [...others, ...uris] : others);
+  });
+
 export type VoiceSource = 'poem' | 'poet' | 'global';
 
 /** Réglage effectif : celui du poème, sinon celui du poète, sinon le réglage global. */

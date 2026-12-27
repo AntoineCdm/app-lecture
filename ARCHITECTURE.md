@@ -11,10 +11,10 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Moteur Azure : lecture, surlignage, écran verrouillé | `src/audioPlayer.ts` (test provisoire : `src/audioTest.ts`) |
 | Génération Azure, cache, erreurs | `src/azure.ts` |
 | Voix Azure proposées, texte envoyé (SSML), pauses | `src/ssml.ts` |
-| Assemblage des MP3, position → vers | `src/mp3.ts`, `src/timeline.ts` |
-| Début des vers sans repères (voix OpenAI) | `src/align.ts` |
+| Assemblage des MP3, position → vers (voix OpenAI sans repères : `align.ts`) | `src/mp3.ts`, `src/timeline.ts`, `src/align.ts` |
 | Lecture à la suite (coût, limite de 50) | `src/queue.ts` |
 | Moteur iOS (Web Speech), voix de l'iPhone | `src/speech.ts` (`findVoice`) |
+| Voix masquées (listes et choix automatique) | `src/hiddenVoices.ts`, `src/screens/ShownVoices.tsx` |
 | Découpage en vers et strophes, nettoyage du texte lu | `src/text.ts` |
 | Données, tri par nom de famille, sauvegarde JSON | `src/db.ts` |
 | Adresses des écrans, retour, défilement, messages | `src/hooks.ts` |
@@ -39,7 +39,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | `#/poeme/:id` | `PoemView.tsx` |
 | `#/ajouter`, `#/wikisource` | `Add.tsx`, `Wikisource.tsx` |
 | `#/nouveau`, `#/modifier/:id` | `PoemForm.tsx` |
-| `#/reglages` | `Settings.tsx` |
+| `#/reglages`, `#/reglages/azure`… | `Settings.tsx` (menu `MENU`, sous-menus `PAGES`), `ShownVoices.tsx` |
 
 ## Fonctionnement
 
@@ -57,4 +57,4 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 - Safari coupe la synthèse vocale quand l'écran se verrouille ; `speech.ts` garde donc l'écran allumé (Wake Lock).
 - iOS n'autorise le son que pendant un appui : `AudioPlayer.unlock()` doit être appelé avant toute attente.
 - `mp3.ts` suppose le format MP3 24 kHz, 48 kbit/s, mono : changer de format dans `azure.ts` impose de l'adapter.
-- Les tests couvrent Wikisource, la sauvegarde et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.
+- Les tests couvrent Wikisource, la sauvegarde, les voix masquées et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.

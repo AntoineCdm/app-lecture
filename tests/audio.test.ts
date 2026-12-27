@@ -57,10 +57,10 @@ test('seule la vitesse ne change pas l’audio à générer', () => {
 test('dans une suite, une voix iOS est remplacée par la voix Azure par défaut', () => {
   const ios = { ...DEFAULT_VOICE, voiceURI: 'com.apple.thomas', rate: 0.7 };
   const henri = { ...DEFAULT_VOICE, voiceURI: 'azure:fr-FR-HenriNeural' };
-  assert.equal(toAzure(ios, henri).voiceURI, henri.voiceURI);
-  assert.equal(toAzure(ios, henri).rate, 0.7);
-  assert.equal(toAzure(ios, ios).voiceURI, voice.voiceURI);
-  assert.equal(toAzure(voice, henri), voice);
+  assert.equal(toAzure(ios, henri, new Set()).voiceURI, henri.voiceURI);
+  assert.equal(toAzure(ios, henri, new Set()).rate, 0.7);
+  assert.equal(toAzure(ios, ios, new Set()).voiceURI, voice.voiceURI);
+  assert.equal(toAzure(voice, henri, new Set()), voice);
 });
 
 test('retire l’étiquette ID3, la trame d’information et les octets parasites', () => {
