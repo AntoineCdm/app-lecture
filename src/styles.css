@@ -528,6 +528,11 @@ h3 {
   margin: 6px 0;
 }
 
+.multiline {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .warning {
   color: var(--discard);
   background: color-mix(in srgb, var(--discard) 10%, transparent);

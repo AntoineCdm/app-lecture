@@ -364,7 +364,7 @@ function AzureSettings() {
         </button>
         {saved && (
           <button type="button" className="btn secondary wide" onClick={verify} disabled={check === 'running'}>
-            {check === 'running' ? 'Vérification…' : 'Vérifier l’accès'}
+            {check === 'running' ? 'Vérification (jusqu’à 1 minute)…' : 'Vérifier l’accès'}
           </button>
         )}
         {saved && (
@@ -374,7 +374,7 @@ function AzureSettings() {
         )}
       </div>
       {check && check !== 'running' && (
-        <p className={check.ok ? undefined : 'warning'} role="status">
+        <p className={check.ok ? 'multiline' : 'multiline warning'} role="status">
           {check.message}
         </p>
       )}
