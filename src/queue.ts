@@ -35,9 +35,9 @@ export async function startQueue(all: Poem[]) {
     const used = await getAzureUsage();
     lines.push(
       `${cost.poems} poème${cost.poems > 1 ? 's' : ''} à générer, soit ${fmt(cost.chars)} caractères Azure.`,
-      `Déjà ${fmt(used)} sur ${fmt(AZURE_FREE_CHARS)} ce mois-ci.`,
+      `Déjà ${fmt(used)} envoyés ce mois-ci. En S0, chaque caractère est facturé.`,
     );
-    if (used + cost.chars > AZURE_FREE_CHARS) lines.push('Attention : cela dépasse l’offre gratuite.');
+    if (used + cost.chars > AZURE_FREE_CHARS) lines.push(`Attention : cela dépasse les ${fmt(AZURE_FREE_CHARS)} caractères de l’offre gratuite F0.`);
   }
   if (lines.length && !window.confirm(`${lines.join('\n')}\n\nContinuer ?`)) {
     player.close();
