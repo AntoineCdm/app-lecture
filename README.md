@@ -13,6 +13,7 @@ Pas besoin de Mac ni de licence développeur Apple.
 - **Playlists** : listes nommées de poèmes (Bibliothèque › Playlists), dans l'ordre de votre choix.
 - **Lecture à la suite** : le catalogue filtré, un poète, un recueil ou une playlist, jusqu'à 50 poèmes (demande une clé Azure).
 - **Réglage de voix à trois niveaux** : *ce poème* › *le poète* › *par défaut*, plus des préréglages nommés.
+- **Voix affichées** : chaque voix peut être masquée des listes de choix (*Réglages* › *Voix affichées*).
 - **Ajout** : recherche sur [Wikisource](https://fr.wikisource.org) (un poème ou un recueil entier), texte collé ou fichier .txt.
 - **Sauvegarde** : export et restauration de toute la bibliothèque (fichier JSON), sans la clé Azure, qui reste sur le téléphone.
 - **Hors-ligne** : une fois installée, l'appli fonctionne sans réseau (sauf la recherche Wikisource et la génération de nouvel audio Azure).

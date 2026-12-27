@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, setRating, setStatus, type Status } from '../db';
 import { back, go } from '../hooks';
+import { useHiddenVoices } from '../hiddenVoices';
 import { azureVoiceName } from '../ssml';
 import { findVoice, useVoices, voiceDisplayName } from '../speech';
 import { Empty, Segmented, Stars } from '../components/Controls';
@@ -23,6 +24,7 @@ export function PoemView({ id }: { id: number }) {
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const voices = useVoices();
+  const hidden = useHiddenVoices();
   const playback = usePoemPlayback(data?.poem, data?.poet);
 
   if (!data) return null;
@@ -40,7 +42,7 @@ export function PoemView({ id }: { id: number }) {
     );
   }
 
-  const v = findVoice(voices, playback.voice);
+  const v = findVoice(voices, playback.voice, hidden);
   const voiceLabel = azureVoiceName(playback.voice) ?? (v ? voiceDisplayName(v) : 'Voix');
   const sample = poem.text
     .split('\n')

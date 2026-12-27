@@ -55,4 +55,6 @@ Fournisseur retenu : **Azure Speech**.
 - [x] Réglages : clé et région Azure stockées **uniquement sur le téléphone**, exclues de l'export et conservées à la restauration.
 - [x] Compte Azure et ressource Speech F0 (`francecentral`), clé saisie sur le téléphone.
 - [x] Lecture à la suite (catalogue filtré, poète, recueil), réunie en un seul fichier audio.
+- [x] Réglages rangés en sous-menus, comme sur iPhone.
+- [x] Voix masquables une par une ou par groupe (Réglages › Voix affichées).
 - [x] Réglages : compteur des caractères Azure du mois et taille de l'audio enregistré.

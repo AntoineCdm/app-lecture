@@ -4,6 +4,7 @@ import { player } from '../player';
 import { AZURE_VOICES, isAzureVoice, isOpenAiVoice } from '../ssml';
 import {
   QUALITY_LABEL,
+  VOICE_QUALITIES,
   findVoice,
   fmtRate,
   fmtSeconds,
@@ -12,9 +13,9 @@ import {
   useVoices,
   voiceDisplayName,
   voiceQuality,
-  type VoiceQuality,
 } from '../speech';
-import { toast } from '../hooks';
+import { go, toast } from '../hooks';
+import { useHiddenVoices } from '../hiddenVoices';
 import { Segmented, Stepper } from './Controls';
 import { Icon } from './Icon';
 
@@ -37,9 +38,13 @@ export function VoiceEditor({
   const hasAzure = !!useLiveQuery(() => getAzureConfig());
   const azure = isAzureVoice(value);
   const set = (patch: Partial<VoiceSettings>) => onChange({ ...value, ...patch });
-  const current = findVoice(all, value);
+  const hidden = useHiddenVoices();
+  const current = findVoice(all, value, hidden);
 
-  const groups: VoiceQuality[] = ['premium', 'enhanced', 'standard', 'eloquence'];
+  // Une voix masquée reste dans la liste tant qu'elle est utilisée par ce réglage.
+  const listed = (uri: string) => !hidden.has(uri) || uri === value.voiceURI;
+  const suffix = (uri: string) => (hidden.has(uri) ? ' (masquée)' : '');
+  const azureList = AZURE_VOICES.filter((v) => listed(v.uri));
 
   const savePreset = async () => {
     const name = window.prompt('Nom du préréglage (ex. « Baudelaire grave et lent ») :')?.trim();
@@ -65,23 +70,25 @@ export function VoiceEditor({
           }}
         >
           <option value="">Automatique (meilleure voix de l’iPhone)</option>
-          {(hasAzure || azure) && (
+          {(hasAzure || azure) && azureList.length > 0 && (
             <optgroup label="Azure (en ligne, écran éteint)">
-              {AZURE_VOICES.map((v) => (
+              {azureList.map((v) => (
                 <option key={v.uri} value={v.uri}>
                   {v.label}
+                  {suffix(v.uri)}
                 </option>
               ))}
             </optgroup>
           )}
-          {groups.map((q) => {
-            const list = french.filter((v) => voiceQuality(v) === q);
+          {VOICE_QUALITIES.map((q) => {
+            const list = french.filter((v) => voiceQuality(v) === q && listed(v.voiceURI));
             if (!list.length) return null;
             return (
               <optgroup key={q} label={QUALITY_LABEL[q]}>
                 {list.map((v) => (
                   <option key={v.voiceURI} value={v.voiceURI}>
                     {voiceDisplayName(v)}
+                    {suffix(v.voiceURI)}
                   </option>
                 ))}
               </optgroup>
@@ -92,6 +99,9 @@ export function VoiceEditor({
           )}
         </select>
       </label>
+      <button type="button" className="link-btn" onClick={() => go('/reglages/voix-affichees')}>
+        Choisir les voix affichées
+      </button>
       {azure && (
         <p className="hint">
           La lecture continue écran éteint. Chaque poème est généré une fois, puis gardé sur ce téléphone. Seule la vitesse se change sans

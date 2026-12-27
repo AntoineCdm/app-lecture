@@ -24,6 +24,7 @@ const TABS = [
 ];
 
 function scrollKey(route: Route): string {
+  if (route.name === 'settings' && route.page) return `settings-${route.page}`;
   return route.name === 'poet' || route.name === 'playlist' ? `${route.name}-${route.id}` : route.name;
 }
 
@@ -106,7 +107,7 @@ function renderRoute(route: Route) {
     case 'poem':
       return <PoemView id={route.id} />;
     case 'settings':
-      return <Settings />;
+      return <Settings page={route.page} />;
   }
 }
 

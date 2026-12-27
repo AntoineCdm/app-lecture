@@ -14,19 +14,249 @@ import {
   saveAzureConfig,
   type Backup,
 } from '../db';
-import { isIOS, isStandalone, toast, useDefaultVoice } from '../hooks';
+import { back, go, isIOS, isStandalone, toast, useDefaultVoice, type SettingsPage } from '../hooks';
+import { useHiddenVoices } from '../hiddenVoices';
 import { QUALITY_LABEL, frenchVoices, useVoices, voiceQuality } from '../speech';
 import { Icon } from '../components/Icon';
 import { startAudioTest, stopAudioTest, useAudioTest } from '../audioTest';
 import { VoiceEditor } from '../components/VoiceEditor';
+import { azureVoiceName } from '../ssml';
+import { ShownVoices } from './ShownVoices';
 import seed from '../seed.json';
 
-export function Settings() {
+const PAGES: Record<SettingsPage, { title: string; icon: string; view: () => JSX.Element }> = {
+  voix: { title: 'Voix par défaut', icon: 'voice', view: DefaultVoice },
+  'voix-affichees': { title: 'Voix affichées', icon: 'list', view: ShownVoices },
+  prereglages: { title: 'Préréglages', icon: 'sliders', view: Presets },
+  iphone: { title: 'Voix de l’iPhone', icon: 'wave', view: IphoneVoices },
+  azure: { title: 'Voix Azure', icon: 'globe', view: AzureSettings },
+  test: { title: 'Test écran éteint', icon: 'play', view: ScreenOffTest },
+  sauvegarde: { title: 'Sauvegarde', icon: 'library', view: LibraryBackup },
+  installation: { title: 'Installation', icon: 'share', view: Installation },
+};
+
+const MENU: { title: string; pages: SettingsPage[] }[] = [
+  { title: 'Voix', pages: ['voix', 'voix-affichees', 'prereglages'] },
+  { title: 'Sources de voix', pages: ['iphone', 'azure', 'test'] },
+  { title: 'Appli', pages: ['sauvegarde', 'installation'] },
+];
+
+/** Réglages : un menu, et un écran par sous-menu (`#/reglages/azure`…). */
+export function Settings({ page }: { page?: SettingsPage }) {
+  if (!page) return <Menu />;
+  const { title, view: View } = PAGES[page];
+  return (
+    <div className="screen settings">
+      <header className="screen-head with-back">
+        <button type="button" className="icon-btn" aria-label="Retour" onClick={() => back('/reglages')}>
+          <Icon name="back" />
+        </button>
+        <h1 className="small">{title}</h1>
+        <span className="head-spacer" />
+      </header>
+      <View />
+    </div>
+  );
+}
+
+function Menu() {
+  const voice = useDefaultVoice();
+  const hidden = useHiddenVoices().size;
+  const french = frenchVoices(useVoices()).length;
+  const presets = useLiveQuery(() => db.presets.count());
+  const poems = useLiveQuery(() => db.poems.count());
+  const azure = useLiveQuery(async () => ((await getAzureConfig()) ? 'Clé enregistrée' : 'Aucune clé'));
+
+  /** Valeur affichée à droite, comme dans les réglages de l'iPhone. */
+  const values: Partial<Record<SettingsPage, string | number>> = {
+    voix: azureVoiceName(voice) ?? (voice.voiceURI ? voice.voiceName : 'Automatique'),
+    'voix-affichees': hidden ? `${hidden} masquée${hidden > 1 ? 's' : ''}` : 'Toutes',
+    prereglages: presets,
+    iphone: french,
+    azure,
+    sauvegarde: poems != null ? `${poems} poème${poems > 1 ? 's' : ''}` : undefined,
+  };
+
+  return (
+    <div className="screen settings">
+      <header className="screen-head">
+        <h1>Réglages</h1>
+      </header>
+      {MENU.map((g) => (
+        <section key={g.title}>
+          <h2 className="list-caption">{g.title}</h2>
+          <div className="menu">
+            {g.pages.map((p) => (
+              <button key={p} type="button" className="menu-row" onClick={() => go(`/reglages/${p}`)}>
+                <Icon name={PAGES[p].icon} size={20} />
+                <span className="menu-title">{PAGES[p].title}</span>
+                <span className="menu-value">{values[p]}</span>
+                <Icon name="chevron" size={16} />
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p className="source center">
+        À voix haute · version {__APP_VERSION__}
+        <br />
+        Textes : Wikisource (CC BY-SA)
+      </p>
+    </div>
+  );
+}
+
+/** Voix utilisée par tous les poèmes sans réglage particulier. */
+function DefaultVoice() {
   const global = useDefaultVoice();
-  const voices = useVoices();
-  const audioTest = useAudioTest();
-  const french = frenchVoices(voices);
+  return (
+    <section className="group">
+      <p className="hint">
+        Utilisée pour tous les poèmes, sauf si un poète ou un poème a son propre réglage (bouton « Voix » sur la page d’un poème ou d’un
+        poète).
+      </p>
+      <VoiceEditor value={global} onChange={(v) => putSetting('defaultVoice', v)} sample="Souvent, pour s’amuser, les hommes d’équipage prennent des albatros, vastes oiseaux des mers." />
+    </section>
+  );
+}
+
+/** Préréglages enregistrés, à supprimer ici. */
+function Presets() {
   const presets = useLiveQuery(() => db.presets.orderBy('name').toArray(), [], []);
+  return (
+    <section className="group">
+      <p className="hint">Un préréglage retient une voix, sa vitesse et ses pauses. Pour en créer un : bouton « Enregistrer… » sous un réglage de voix.</p>
+      <ul className="list">
+        {presets.map((p) => (
+          <li key={p.id} className="row static">
+            <span className="row-main">
+              <span className="row-title">{p.name}</span>
+              <span className="row-sub">
+                vitesse {p.voice.rate.toFixed(2).replace('.', ',')}× · {p.voice.mode === 'line' ? 'vers par vers' : 'strophe entière'}
+              </span>
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`Supprimer ${p.name}`}
+              onClick={() => window.confirm(`Supprimer le préréglage « ${p.name} » ?`) && db.presets.delete(p.id!)}
+            >
+              <Icon name="trash" size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Voix françaises détectées, aide pour en télécharger. */
+function IphoneVoices() {
+  const voices = useVoices();
+  const french = frenchVoices(voices);
+  const counts = french.reduce<Record<string, number>>((acc, v) => {
+    const q = QUALITY_LABEL[voiceQuality(v)];
+    acc[q] = (acc[q] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return (
+    <section className="group">
+      <p>
+        {french.length ? (
+          <>
+            {french.length} voix françaises disponibles
+            {Object.entries(counts).length > 0 && ` (${Object.entries(counts).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')})`}.
+          </>
+        ) : (
+          'Aucune voix française détectée pour le moment.'
+        )}
+      </p>
+      <details className="help" open={!counts['Premium'] && !counts['Améliorée']}>
+        <summary>Obtenir de meilleures voix (gratuit)</summary>
+        <ol>
+          <li>
+            Ouvrez <strong>Réglages</strong> › <strong>Accessibilité</strong> › <strong>Contenu énoncé</strong> › <strong>Voix</strong> ›{' '}
+            <strong>Français</strong>.
+          </li>
+          <li>
+            Choisissez une voix (Thomas, Amélie, Audrey, Aurélie, Marie…) et téléchargez sa version <strong>Améliorée</strong> ou{' '}
+            <strong>Premium</strong> (quelques centaines de Mo).
+          </li>
+          <li>Fermez complètement l’appli À voix haute puis rouvrez-la : la voix apparaît dans la liste.</li>
+        </ol>
+        <p className="hint">
+          iPhone en allemand : <strong>Einstellungen</strong> › <strong>Bedienungshilfen</strong> › <strong>Gesprochene Inhalte</strong> ›{' '}
+          <strong>Stimmen</strong> › <strong>Französisch</strong>.
+        </p>
+        <p className="hint">Les voix « Siri » ne sont pas accessibles aux applis web.</p>
+      </details>
+      <details className="help">
+        <summary>Toutes les voix détectées ({voices.length})</summary>
+        <p className="hint">Liste brute renvoyée par Safari, toutes langues confondues. Si une voix téléchargée n’y figure pas, Safari ne la propose pas aux applis web.</p>
+        <ul className="voice-dump">
+          {voices
+            .slice()
+            .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
+            .map((v) => (
+              <li key={v.voiceURI} className={/^fr/i.test(v.lang) ? 'fr' : undefined}>
+                <strong>{v.name}</strong> · {v.lang} · {QUALITY_LABEL[voiceQuality(v)].toLowerCase()}
+                <br />
+                <small>{v.voiceURI}</small>
+              </li>
+            ))}
+        </ul>
+        <button
+          type="button"
+          className="btn secondary wide"
+          onClick={() =>
+            navigator.clipboard
+              .writeText(voices.map((v) => `${v.name} | ${v.lang} | ${v.voiceURI}`).join('\n'))
+              .then(() => toast('Liste des voix copiée'))
+              .catch(() => toast('Copie impossible'))
+          }
+        >
+          Copier la liste
+        </button>
+      </details>
+    </section>
+  );
+}
+
+/** Test provisoire de la lecture écran éteint. */
+function ScreenOffTest() {
+  const audioTest = useAudioTest();
+  return (
+    <section className="group">
+      <p className="hint">
+        Vérifie qu’un fichier audio continue à jouer écran verrouillé (indispensable pour les futures voix premium). Montez le volume, lancez le
+        test, puis <strong>verrouillez tout de suite l’iPhone</strong>. Vous devez entendre 3 séries de cloches de 15 s, de plus en plus
+        aiguës. Déverrouillez ensuite et lisez le journal.
+      </p>
+      {audioTest.running ? (
+        <button type="button" className="btn secondary wide" onClick={() => stopAudioTest()}>
+          Arrêter le test
+        </button>
+      ) : (
+        <button type="button" className="btn primary wide" onClick={startAudioTest}>
+          <Icon name="play" size={18} /> Lancer le test (45 s)
+        </button>
+      )}
+      {audioTest.log.length > 0 && (
+        <ul className="voice-dump">
+          {audioTest.log.map((l, i) => (
+            <li key={i} className="fr">
+              {l}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Contenu de la bibliothèque, export et restauration. */
+function LibraryBackup() {
   const stats = useLiveQuery(async () => ({
     poems: await db.poems.count(),
     kept: await db.poems.where('status').equals('kept').count(),
@@ -39,12 +269,6 @@ export function Settings() {
   useEffect(() => {
     navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null));
   }, []);
-
-  const counts = french.reduce<Record<string, number>>((acc, v) => {
-    const q = QUALITY_LABEL[voiceQuality(v)];
-    acc[q] = (acc[q] ?? 0) + 1;
-    return acc;
-  }, {});
 
   const doExport = async () => {
     const data = await exportBackup();
@@ -89,206 +313,72 @@ export function Settings() {
   };
 
   return (
-    <div className="screen settings">
-      <header className="screen-head">
-        <h1>Réglages</h1>
-      </header>
-
-      <section className="group">
-        <h2>Voix par défaut</h2>
-        <p className="hint">
-          Utilisée pour tous les poèmes, sauf si un poète ou un poème a son propre réglage (bouton « Voix » sur la page d’un poème ou d’un
-          poète).
-        </p>
-        <VoiceEditor value={global} onChange={(v) => putSetting('defaultVoice', v)} sample="Souvent, pour s’amuser, les hommes d’équipage prennent des albatros, vastes oiseaux des mers." />
-      </section>
-
-      <section className="group">
-        <h2>Voix de l’iPhone</h2>
+    <section className="group">
+      {stats && (
         <p>
-          {french.length ? (
-            <>
-              {french.length} voix françaises disponibles
-              {Object.entries(counts).length > 0 && ` (${Object.entries(counts).map(([k, n]) => `${n} ${k.toLowerCase()}`).join(', ')})`}.
-            </>
-          ) : (
-            'Aucune voix française détectée pour le moment.'
-          )}
+          {stats.poems} poèmes ({stats.kept} gardés, {stats.inbox} à découvrir) · {stats.poets} poètes
         </p>
-        <details className="help" open={!counts['Premium'] && !counts['Améliorée']}>
-          <summary>Obtenir de meilleures voix (gratuit)</summary>
-          <ol>
-            <li>
-              Ouvrez <strong>Réglages</strong> › <strong>Accessibilité</strong> › <strong>Contenu énoncé</strong> › <strong>Voix</strong> ›{' '}
-              <strong>Français</strong>.
-            </li>
-            <li>
-              Choisissez une voix (Thomas, Amélie, Audrey, Aurélie, Marie…) et téléchargez sa version <strong>Améliorée</strong> ou{' '}
-              <strong>Premium</strong> (quelques centaines de Mo).
-            </li>
-            <li>Fermez complètement l’appli À voix haute puis rouvrez-la : la voix apparaît dans la liste.</li>
-          </ol>
-          <p className="hint">
-            iPhone en allemand : <strong>Einstellungen</strong> › <strong>Bedienungshilfen</strong> › <strong>Gesprochene Inhalte</strong> ›{' '}
-            <strong>Stimmen</strong> › <strong>Französisch</strong>.
-          </p>
-          <p className="hint">Les voix « Siri » ne sont pas accessibles aux applis web.</p>
-        </details>
-        <details className="help">
-          <summary>Toutes les voix détectées ({voices.length})</summary>
-          <p className="hint">Liste brute renvoyée par Safari, toutes langues confondues. Si une voix téléchargée n’y figure pas, Safari ne la propose pas aux applis web.</p>
-          <ul className="voice-dump">
-            {voices
-              .slice()
-              .sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name))
-              .map((v) => (
-                <li key={v.voiceURI} className={/^fr/i.test(v.lang) ? 'fr' : undefined}>
-                  <strong>{v.name}</strong> · {v.lang} · {QUALITY_LABEL[voiceQuality(v)].toLowerCase()}
-                  <br />
-                  <small>{v.voiceURI}</small>
-                </li>
-              ))}
-          </ul>
-          <button
-            type="button"
-            className="btn secondary wide"
-            onClick={() =>
-              navigator.clipboard
-                .writeText(voices.map((v) => `${v.name} | ${v.lang} | ${v.voiceURI}`).join('\n'))
-                .then(() => toast('Liste des voix copiée'))
-                .catch(() => toast('Copie impossible'))
-            }
-          >
-            Copier la liste
-          </button>
-        </details>
-      </section>
-
-      <AzureSettings />
-
-      <section className="group">
-        <h2>Test : lecture écran éteint</h2>
-        <p className="hint">
-          Vérifie qu’un fichier audio continue à jouer écran verrouillé (indispensable pour les futures voix premium). Montez le volume, lancez le
-          test, puis <strong>verrouillez tout de suite l’iPhone</strong>. Vous devez entendre 3 séries de cloches de 15 s, de plus en plus
-          aiguës. Déverrouillez ensuite et lisez le journal.
-        </p>
-        {audioTest.running ? (
-          <button type="button" className="btn secondary wide" onClick={() => stopAudioTest()}>
-            Arrêter le test
-          </button>
-        ) : (
-          <button type="button" className="btn primary wide" onClick={startAudioTest}>
-            <Icon name="play" size={18} /> Lancer le test (45 s)
-          </button>
-        )}
-        {audioTest.log.length > 0 && (
-          <ul className="voice-dump">
-            {audioTest.log.map((l, i) => (
-              <li key={i} className="fr">
-                {l}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {presets.length > 0 && (
-        <section className="group">
-          <h2>Préréglages</h2>
-          <ul className="list">
-            {presets.map((p) => (
-              <li key={p.id} className="row static">
-                <span className="row-main">
-                  <span className="row-title">{p.name}</span>
-                  <span className="row-sub">
-                    vitesse {p.voice.rate.toFixed(2).replace('.', ',')}× · {p.voice.mode === 'line' ? 'vers par vers' : 'strophe entière'}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label={`Supprimer ${p.name}`}
-                  onClick={() => window.confirm(`Supprimer le préréglage « ${p.name} » ?`) && db.presets.delete(p.id!)}
-                >
-                  <Icon name="trash" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
-
-      <section className="group">
-        <h2>Bibliothèque</h2>
-        {stats && (
-          <p>
-            {stats.poems} poèmes ({stats.kept} gardés, {stats.inbox} à découvrir) · {stats.poets} poètes
-          </p>
-        )}
-        <div className="stack">
-          <button type="button" className="btn secondary wide" onClick={doExport}>
-            <Icon name="upload" size={18} /> Exporter une sauvegarde
-          </button>
-          <button type="button" className="btn secondary wide" onClick={() => fileRef.current?.click()}>
-            <Icon name="download" size={18} /> Restaurer une sauvegarde
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) doImport(f);
-              e.target.value = '';
-            }}
-          />
-          <button type="button" className="btn secondary wide" onClick={reseed}>
-            Ajouter les poèmes d’exemple
-          </button>
-        </div>
-        <p className="hint">
-          Vos poèmes sont enregistrés uniquement sur ce téléphone. Exportez une sauvegarde de temps en temps (dans Fichiers ou iCloud Drive). La clé Azure n’y figure jamais.
-        </p>
-        {persisted === false && (
-          <button
-            type="button"
-            className="link-btn"
-            onClick={async () => {
-              const ok = await navigator.storage?.persist?.();
-              setPersisted(!!ok);
-              toast(ok ? 'Stockage protégé' : 'Le navigateur n’a pas accepté (normal hors écran d’accueil)');
-            }}
-          >
-            Protéger le stockage contre l’effacement automatique
-          </button>
-        )}
-      </section>
-
-      <section className="group">
-        <h2>Installation</h2>
-        {isStandalone() ? (
-          <p>✓ L’appli est installée sur l’écran d’accueil.</p>
-        ) : (
-          <>
-            <p>
-              {isIOS() ? 'Dans Safari' : 'Sur iPhone, dans Safari'}, touchez <Icon name="share" size={16} /> <strong>Partager</strong> puis{' '}
-              <strong>« Sur l’écran d’accueil »</strong>.
-            </p>
-            <p className="hint">
-              Attention : l’appli installée a sa propre mémoire, distincte de Safari. Utilisez toujours l’icône de l’écran d’accueil.
-            </p>
-          </>
-        )}
-      </section>
-
-      <p className="source center">
-        À voix haute · version {__APP_VERSION__}
-        <br />
-        Textes : Wikisource (CC BY-SA)
+      <div className="stack">
+        <button type="button" className="btn secondary wide" onClick={doExport}>
+          <Icon name="upload" size={18} /> Exporter une sauvegarde
+        </button>
+        <button type="button" className="btn secondary wide" onClick={() => fileRef.current?.click()}>
+          <Icon name="download" size={18} /> Restaurer une sauvegarde
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) doImport(f);
+            e.target.value = '';
+          }}
+        />
+        <button type="button" className="btn secondary wide" onClick={reseed}>
+          Ajouter les poèmes d’exemple
+        </button>
+      </div>
+      <p className="hint">
+        Vos poèmes sont enregistrés uniquement sur ce téléphone. Exportez une sauvegarde de temps en temps (dans Fichiers ou iCloud Drive). La clé Azure n’y figure jamais.
       </p>
-    </div>
+      {persisted === false && (
+        <button
+          type="button"
+          className="link-btn"
+          onClick={async () => {
+            const ok = await navigator.storage?.persist?.();
+            setPersisted(!!ok);
+            toast(ok ? 'Stockage protégé' : 'Le navigateur n’a pas accepté (normal hors écran d’accueil)');
+          }}
+        >
+          Protéger le stockage contre l’effacement automatique
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Ajout à l’écran d’accueil. */
+function Installation() {
+  return (
+    <section className="group">
+      {isStandalone() ? (
+        <p>✓ L’appli est installée sur l’écran d’accueil.</p>
+      ) : (
+        <>
+          <p>
+            {isIOS() ? 'Dans Safari' : 'Sur iPhone, dans Safari'}, touchez <Icon name="share" size={16} /> <strong>Partager</strong> puis{' '}
+            <strong>« Sur l’écran d’accueil »</strong>.
+          </p>
+          <p className="hint">
+            Attention : l’appli installée a sa propre mémoire, distincte de Safari. Utilisez toujours l’icône de l’écran d’accueil.
+          </p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -331,7 +421,6 @@ function AzureSettings() {
 
   return (
     <section className="group">
-      <h2>Voix Azure</h2>
       <p className="hint">
         Voix de meilleure qualité, qui continuent écran éteint. Une fois la clé enregistrée, choisissez une voix « Azure » dans « Voix par
         défaut ». La clé et la région restent sur ce téléphone et ne sont jamais incluses dans les sauvegardes.
