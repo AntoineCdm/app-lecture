@@ -62,6 +62,14 @@ export interface Poem {
   sourceUrl: string;
 }
 
+/** Liste nommée de poèmes, dans l'ordre de lecture. */
+export interface Playlist {
+  id?: number;
+  name: string;
+  poemIds: number[];
+  createdAt: number;
+}
+
 export interface Preset {
   id?: number;
   name: string;
@@ -89,6 +97,7 @@ class PoetryDB extends Dexie {
   presets!: Table<Preset, number>;
   settings!: Table<Setting, string>;
   audio!: Table<StoredAudio, string>;
+  playlists!: Table<Playlist, number>;
 
   constructor() {
     super('a-voix-haute');
@@ -101,6 +110,7 @@ class PoetryDB extends Dexie {
     });
     // Les tables de la version 1 sont conservées telles quelles.
     this.version(2).stores({ audio: '&key, bytes' });
+    this.version(3).stores({ playlists: '++id' });
   }
 }
 
@@ -210,10 +220,13 @@ export async function updatePoem(id: number, input: PoemInput): Promise<void> {
 }
 
 export async function deletePoem(id: number): Promise<void> {
-  await db.transaction('rw', db.poets, db.collections, db.poems, async () => {
+  await db.transaction('rw', db.poets, db.collections, db.poems, db.playlists, async () => {
     const poem = await db.poems.get(id);
     if (!poem) return;
     await db.poems.delete(id);
+    await db.playlists.toCollection().modify((p) => {
+      p.poemIds = p.poemIds.filter((x) => x !== id);
+    });
     await cleanupOrphans(poem.poetId, poem.collectionId);
   });
 }
@@ -234,6 +247,59 @@ async function cleanupOrphans(poetId: number, collectionId: number | null) {
 
 export const setStatus = (id: number, status: Status) => db.poems.update(id, { status, updatedAt: Date.now() });
 export const setRating = (id: number, rating: number) => db.poems.update(id, { rating, updatedAt: Date.now() });
+
+/* ------------------------------------------------------------------ */
+/* Playlists                                                           */
+/* ------------------------------------------------------------------ */
+
+const samePlaylistName = (name: string) => (p: Playlist) => compareFr(p.name, name.trim()) === 0;
+
+/** Crée une playlist vide, ou renvoie celle qui porte déjà ce nom. */
+export async function getOrCreatePlaylist(name: string): Promise<number> {
+  return db.transaction('rw', db.playlists, async () => {
+    const existing = await db.playlists.filter(samePlaylistName(name)).first();
+    return existing?.id ?? db.playlists.add({ name: name.trim(), poemIds: [], createdAt: Date.now() });
+  });
+}
+
+/** Renvoie false, sans rien changer, si une autre playlist porte déjà ce nom. */
+export async function renamePlaylist(id: number, name: string): Promise<boolean> {
+  return db.transaction('rw', db.playlists, async () => {
+    const others = await db.playlists.filter(samePlaylistName(name)).toArray();
+    if (others.some((p) => p.id !== id)) return false;
+    await db.playlists.update(id, { name: name.trim() });
+    return true;
+  });
+}
+
+/** Ajoute le poème à la fin de la playlist, ou l'en retire. */
+export async function setInPlaylist(id: number, poemId: number, included: boolean): Promise<void> {
+  await db.playlists.where('id').equals(id).modify((p) => {
+    const others = p.poemIds.filter((x) => x !== poemId);
+    if (!included) p.poemIds = others;
+    else if (others.length === p.poemIds.length) p.poemIds = [...others, poemId];
+  });
+}
+
+/** Poèmes de la playlist, dans l'ordre. Les poèmes virés gardent leur place mais sont masqués. */
+export async function getPlaylistPoems(playlist: Playlist): Promise<Poem[]> {
+  const poems = await db.poems.bulkGet(playlist.poemIds);
+  return poems.filter((p): p is Poem => !!p && p.status !== 'discarded');
+}
+
+/** Échange le poème avec son voisin visible : -1 pour monter, 1 pour descendre. */
+export async function movePlaylistPoem(id: number, poemId: number, delta: -1 | 1): Promise<void> {
+  await db.transaction('rw', db.playlists, db.poems, async () => {
+    const playlist = await db.playlists.get(id);
+    if (!playlist) return;
+    const visible = (await getPlaylistPoems(playlist)).map((p) => p.id!);
+    const at = visible.indexOf(poemId);
+    const other = visible[at + delta];
+    if (at < 0 || other == null) return;
+    const poemIds = playlist.poemIds.map((x) => (x === poemId ? other : x === other ? poemId : x));
+    await db.playlists.update(id, { poemIds });
+  });
+}
 
 /* ------------------------------------------------------------------ */
 /* Réglages                                                            */
@@ -350,6 +416,8 @@ export interface Backup {
   collections: Collection[];
   poems: Poem[];
   presets: Preset[];
+  /** Absent des sauvegardes antérieures aux playlists. */
+  playlists?: Playlist[];
   settings: Setting[];
 }
 
@@ -362,6 +430,7 @@ export async function exportBackup(): Promise<Backup> {
     collections: await db.collections.toArray(),
     poems: await db.poems.toArray(),
     presets: await db.presets.toArray(),
+    playlists: await db.playlists.toArray(),
     settings: (await db.settings.toArray()).filter(isShareable),
   };
 }
@@ -370,13 +439,14 @@ export async function importBackup(data: Backup): Promise<void> {
   if (data?.app !== 'a-voix-haute' || !Array.isArray(data.poems)) {
     throw new Error("Ce fichier n'est pas une sauvegarde d'« À voix haute ».");
   }
-  await db.transaction('rw', [db.poets, db.collections, db.poems, db.presets, db.settings], async () => {
-    await Promise.all([db.poets.clear(), db.collections.clear(), db.poems.clear(), db.presets.clear()]);
+  await db.transaction('rw', [db.poets, db.collections, db.poems, db.presets, db.playlists, db.settings], async () => {
+    await Promise.all([db.poets.clear(), db.collections.clear(), db.poems.clear(), db.presets.clear(), db.playlists.clear()]);
     await db.settings.where('key').noneOf(LOCAL_SETTINGS).delete();
     await db.poets.bulkAdd(data.poets ?? []);
     await db.collections.bulkAdd(data.collections ?? []);
     await db.poems.bulkAdd(data.poems);
     await db.presets.bulkAdd(data.presets ?? []);
+    await db.playlists.bulkAdd(data.playlists ?? []);
     await db.settings.bulkAdd((data.settings ?? []).filter(isShareable));
   });
 }

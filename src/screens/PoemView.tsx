@@ -7,6 +7,7 @@ import { findVoice, useVoices, voiceDisplayName } from '../speech';
 import { Empty, Segmented, Stars } from '../components/Controls';
 import { Icon } from '../components/Icon';
 import { PlayerBar, PoemText, usePoemPlayback } from '../components/Poem';
+import { PlaylistSheet } from '../components/PlaylistSheet';
 import { VoiceSheet } from '../components/VoiceSheet';
 
 export function PoemView({ id }: { id: number }) {
@@ -20,6 +21,7 @@ export function PoemView({ id }: { id: number }) {
     return { poem, poet, collection };
   }, [id]);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [playlistOpen, setPlaylistOpen] = useState(false);
   const voices = useVoices();
   const playback = usePoemPlayback(data?.poem, data?.poet);
 
@@ -52,7 +54,10 @@ export function PoemView({ id }: { id: number }) {
         <button type="button" className="icon-btn" aria-label="Retour" onClick={() => back()}>
           <Icon name="back" />
         </button>
-        <span />
+        <span className="spacer" />
+        <button type="button" className="icon-btn" aria-label="Ajouter à une playlist" onClick={() => setPlaylistOpen(true)}>
+          <Icon name="playlist" />
+        </button>
         <button type="button" className="icon-btn" aria-label="Modifier" onClick={() => go(`/modifier/${poem.id}`)}>
           <Icon name="edit" />
         </button>
@@ -103,6 +108,7 @@ export function PoemView({ id }: { id: number }) {
 
       <PlayerBar playback={playback} onVoice={() => setVoiceOpen(true)} voiceLabel={voiceLabel} />
 
+      {playlistOpen && <PlaylistSheet poemId={poem.id!} onClose={() => setPlaylistOpen(false)} />}
       {voiceOpen && (
         <VoiceSheet
           poem={poem}

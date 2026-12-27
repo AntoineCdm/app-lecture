@@ -16,11 +16,11 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Lecture à la suite (coût, limite de 50) | `src/queue.ts` |
 | Moteur iOS (Web Speech), voix de l'iPhone | `src/speech.ts` (`findVoice`) |
 | Découpage en vers et strophes, nettoyage du texte lu | `src/text.ts` |
-| Données, tri par nom de famille, sauvegarde JSON | `src/db.ts` |
+| Données, playlists, tri par nom de famille, sauvegarde JSON | `src/db.ts` (ajout à une playlist depuis un poème : `src/components/PlaylistSheet.tsx`) |
 | Adresses des écrans, retour, défilement, messages | `src/hooks.ts` |
 | Onglets, mini-lecteur, bandeau de mise à jour | `src/App.tsx` |
 | Texte du poème et barre de lecture | `src/components/Poem.tsx` |
-| Réglage de voix (poème, poète, défaut) et préréglages | `src/components/VoiceSheet.tsx`, `VoiceEditor.tsx` |
+| Réglage de voix (poème, poète, défaut) et préréglages | `src/components/VoiceSheet.tsx`, `VoiceEditor.tsx` (feuille : `Sheet.tsx`) |
 | Étoiles, curseurs − / +, segments | `src/components/Controls.tsx` |
 | Clé et région Azure, vérification | `src/db.ts` (`getAzureConfig`), `src/azure.ts` (`checkAccess`), `src/screens/Settings.tsx` (`AzureSettings`) |
 | Import Wikisource | `src/wikisource.ts` (analyse), `src/screens/Wikisource.tsx` (écran) |
@@ -33,9 +33,9 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 
 | Adresse | Fichier |
 |---|---|
-| `#/` | `Discover.tsx` |
 | `#/bibliotheque`, `#/poete/:id` | `Library.tsx` |
-| `#/catalogue` | `Catalogue.tsx` |
+| `#/playlists`, `#/playlist/:id`, `#/playlist-ajouter/:id` | `Playlists.tsx` |
+| `#/` ; `#/catalogue` | `Discover.tsx` ; `Catalogue.tsx` |
 | `#/poeme/:id` | `PoemView.tsx` |
 | `#/ajouter`, `#/wikisource` | `Add.tsx`, `Wikisource.tsx` |
 | `#/nouveau`, `#/modifier/:id` | `PoemForm.tsx` |
@@ -43,7 +43,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 
 ## Fonctionnement
 
-- **Données** : base IndexedDB `a-voix-haute`, tables `poets`, `collections`, `poems`, `presets`, `settings` (clé/valeur), `audio` (cache Azure, non exporté). Tout reste sur le téléphone.
+- **Données** : base IndexedDB `a-voix-haute`, tables `poets`, `collections`, `poems`, `playlists` (identifiants ordonnés), `presets`, `settings` (clé/valeur), `audio` (cache Azure, non exporté). Tout reste sur le téléphone.
 - **Statut d'un poème** : `inbox` (à découvrir), `kept` (gardé), `discarded` (viré).
 - **Voix** : le réglage du poème l'emporte sur celui du poète, puis sur le défaut (`resolveVoice`).
 - **Moteur** : une voix `azure:…` (dans `voiceURI`) passe par Azure, toute autre par iOS. Si Azure échoue, un poème seul est lu par la voix iOS.
@@ -57,4 +57,4 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 - Safari coupe la synthèse vocale quand l'écran se verrouille ; `speech.ts` garde donc l'écran allumé (Wake Lock).
 - iOS n'autorise le son que pendant un appui : `AudioPlayer.unlock()` doit être appelé avant toute attente.
 - `mp3.ts` suppose le format MP3 24 kHz, 48 kbit/s, mono : changer de format dans `azure.ts` impose de l'adapter.
-- Les tests couvrent Wikisource, la sauvegarde et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.
+- Les tests couvrent Wikisource, la sauvegarde, les playlists et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.

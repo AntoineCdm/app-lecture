@@ -34,7 +34,13 @@ Fournisseur retenu : **Azure Speech**.
   - 👤 Aller dans Réglages › Voix de l'iPhone › « Toutes les voix détectées » › **Copier la liste**, puis la coller à Claude.
   - Hypothèses : Safari ne fournit pas aux applis web toutes les voix téléchargées (Siri, peut-être Premium), ou l'appli n'a pas été relancée.
 
-## 3. Plus tard
+## 3. Playlists
+
+- [~] Playlists de poèmes : écrites et testées dans Chromium, reste à valider sur l'iPhone.
+  - 👤 Bibliothèque › Playlists : créer une playlist, y ajouter des poèmes, changer l'ordre, « Lire à la suite ».
+  - 👤 Vérifier que les poèmes, notes et réglages déjà enregistrés sont toujours là après la mise à jour.
+
+## 4. Plus tard
 
 - [ ] Deuxième fournisseur de voix : Mistral Voxtral (payant, environ 15 $ par million de caractères).
 - [ ] Autres langues que le français.

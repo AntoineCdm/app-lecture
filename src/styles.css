@@ -346,6 +346,33 @@ h3 {
   font-size: 28px;
 }
 
+.spacer {
+  flex: 1;
+}
+
+.row-edit {
+  padding-right: 0;
+  gap: 0;
+}
+
+.row-check {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  color: transparent;
+}
+
+[aria-pressed='true'] > .row-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
 /* Index alphabétique */
 .alpha-index {
   position: fixed;
