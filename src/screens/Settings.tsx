@@ -379,9 +379,9 @@ function AzureSettings() {
         </p>
       )}
       <p>
-        Ce mois-ci : <strong>{used.toLocaleString('fr-FR')}</strong> caractères sur {AZURE_FREE_CHARS.toLocaleString('fr-FR')} gratuits.
+        Ce mois-ci : <strong>{used.toLocaleString('fr-FR')}</strong> caractères envoyés à Azure.
       </p>
-      <p className="hint">Estimation faite sur ce téléphone, balises de pause et de repère comprises. Le portail Azure donne le chiffre exact. Les voix
+      <p className="hint">En offre F0, {AZURE_FREE_CHARS.toLocaleString('fr-FR')} caractères par mois sont gratuits ; en S0, chaque caractère est facturé. Estimation faite sur ce téléphone, balises de pause et de repère comprises. Le portail Azure donne le chiffre exact. Les voix
         Onyx (OpenAI) peuvent avoir un autre tarif et n’existent que dans certaines régions.</p>
       {cacheBytes > 0 && (
         <>
