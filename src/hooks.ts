@@ -10,6 +10,9 @@ export type Route =
   | { name: 'discover' }
   | { name: 'library' }
   | { name: 'poet'; id: number }
+  | { name: 'playlists' }
+  | { name: 'playlist'; id: number }
+  | { name: 'playlistAdd'; id: number }
   | { name: 'catalogue' }
   | { name: 'add' }
   | { name: 'new' }
@@ -30,6 +33,12 @@ export function parseRoute(hash: string): Route {
       return { name: 'library' };
     case 'poete':
       return id ? { name: 'poet', id } : { name: 'library' };
+    case 'playlists':
+      return { name: 'playlists' };
+    case 'playlist':
+      return id ? { name: 'playlist', id } : { name: 'playlists' };
+    case 'playlist-ajouter':
+      return id ? { name: 'playlistAdd', id } : { name: 'playlists' };
     case 'catalogue':
       return { name: 'catalogue' };
     case 'ajouter':

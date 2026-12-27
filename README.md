@@ -10,7 +10,8 @@ Pas besoin de Mac ni de licence développeur Apple.
 - **Catalogue** : tous les titres à la suite, avec recherche (titre, poète, vers), filtres, tri et index alphabétique.
 - **Lecture** : voix françaises de l'iPhone, vitesse de 0,50× à 2,00× par pas de 0,05, hauteur, pauses en fin de vers et entre les strophes, lecture *vers par vers* ou *strophe entière*. Le vers lu est surligné ; toucher un vers lance la lecture à cet endroit.
 - **Voix Azure** (facultatif, avec sa propre clé) : voix de meilleure qualité, conçues pour continuer écran éteint. L'audio généré est gardé sur le téléphone.
-- **Lecture à la suite** : le catalogue filtré, un poète ou un recueil, jusqu'à 50 poèmes (demande une clé Azure).
+- **Playlists** : listes nommées de poèmes (Bibliothèque › Playlists), dans l'ordre de votre choix.
+- **Lecture à la suite** : le catalogue filtré, un poète, un recueil ou une playlist, jusqu'à 50 poèmes (demande une clé Azure).
 - **Réglage de voix à trois niveaux** : *ce poème* › *le poète* › *par défaut*, plus des préréglages nommés.
 - **Voix affichées** : chaque voix peut être masquée des listes de choix (*Réglages* › *Voix affichées*).
 - **Ajout** : recherche sur [Wikisource](https://fr.wikisource.org) (un poème ou un recueil entier), texte collé ou fichier .txt.
@@ -23,7 +24,7 @@ Pas besoin de Mac ni de licence développeur Apple.
 npm install
 npm run dev       # serveur local, accessible depuis le téléphone sur le même Wi-Fi
 npm run build     # version de production dans dist/
-npm test          # tests automatiques (analyse Wikisource, restauration de sauvegarde)
+npm test          # tests automatiques (analyse Wikisource, sauvegarde, playlists…)
 npm run seed      # régénère src/seed.json (poèmes d'exemple) depuis Wikisource
 ```
 

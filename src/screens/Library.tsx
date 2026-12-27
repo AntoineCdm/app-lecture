@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { compareFr, db, initialOf, sortNameFor, titleSortKey, type Poem } from '../db';
 import { back, go, useRestoreScroll } from '../hooks';
 import { Empty, MiniStars } from '../components/Controls';
+import { LibraryTabs } from './Playlists';
 import { Icon } from '../components/Icon';
 import { VoiceSheet } from '../components/VoiceSheet';
 import { startQueue } from '../queue';
@@ -46,6 +47,7 @@ export function Library() {
           <Icon name="plus" />
         </button>
       </header>
+      <LibraryTabs value="poets" />
       {!data.length ? (
         <Empty title="Bibliothèque vide">
           <p>Les poètes apparaîtront ici dès que vous aurez ajouté des poèmes.</p>

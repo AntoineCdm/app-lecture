@@ -7,6 +7,7 @@ import { player, usePlayer } from './player';
 import { Icon } from './components/Icon';
 import { Discover } from './screens/Discover';
 import { Library, PoetView } from './screens/Library';
+import { PlaylistAdd, Playlists, PlaylistView } from './screens/Playlists';
 import { Catalogue } from './screens/Catalogue';
 import { Add } from './screens/Add';
 import { PoemForm } from './screens/PoemForm';
@@ -16,7 +17,7 @@ import { Settings } from './screens/Settings';
 
 const TABS = [
   { path: '/', label: 'Découvrir', icon: 'discover', match: ['discover'] },
-  { path: '/bibliotheque', label: 'Bibliothèque', icon: 'library', match: ['library', 'poet'] },
+  { path: '/bibliotheque', label: 'Bibliothèque', icon: 'library', match: ['library', 'poet', 'playlists', 'playlist', 'playlistAdd'] },
   { path: '/catalogue', label: 'Catalogue', icon: 'list', match: ['catalogue', 'poem'] },
   { path: '/ajouter', label: 'Ajouter', icon: 'plus', match: ['add', 'new', 'wikisource', 'edit'] },
   { path: '/reglages', label: 'Réglages', icon: 'settings', match: ['settings'] },
@@ -24,7 +25,7 @@ const TABS = [
 
 function scrollKey(route: Route): string {
   if (route.name === 'settings' && route.page) return `settings-${route.page}`;
-  return route.name === 'poet' ? `poet-${route.id}` : route.name;
+  return route.name === 'poet' || route.name === 'playlist' ? `${route.name}-${route.id}` : route.name;
 }
 
 export function App() {
@@ -42,7 +43,7 @@ export function App() {
   }, []);
   useEffect(() => {
     prevKey.current = scrollKey(route);
-    if (!['library', 'catalogue', 'poet'].includes(route.name)) window.scrollTo(0, 0);
+    if (!['library', 'catalogue', 'poet', 'playlists', 'playlist'].includes(route.name)) window.scrollTo(0, 0);
   }, [hash]);
 
   useEffect(() => {
@@ -87,6 +88,12 @@ function renderRoute(route: Route) {
       return <Library />;
     case 'poet':
       return <PoetView id={route.id} />;
+    case 'playlists':
+      return <Playlists />;
+    case 'playlist':
+      return <PlaylistView id={route.id} />;
+    case 'playlistAdd':
+      return <PlaylistAdd id={route.id} />;
     case 'catalogue':
       return <Catalogue />;
     case 'add':
