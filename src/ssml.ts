@@ -55,10 +55,13 @@ export const isAzureVoice = (v: Pick<VoiceSettings, 'voiceURI'>) => !!v.voiceURI
 
 export const azureVoiceName = (v: Pick<VoiceSettings, 'voiceURI'>) => AZURE_VOICES.find((x) => x.uri === v.voiceURI)?.name;
 
-/** Réglage à utiliser quand il faut de l'audio Azure : une voix iOS est remplacée par la voix Azure par défaut. */
-export function toAzure(v: VoiceSettings, fallback: VoiceSettings): VoiceSettings {
+/**
+ * Réglage à utiliser quand il faut de l'audio Azure : une voix iOS est remplacée par la voix Azure par défaut,
+ * ou à défaut par la première voix Azure non masquée.
+ */
+export function toAzure(v: VoiceSettings, fallback: VoiceSettings, hidden: ReadonlySet<string>): VoiceSettings {
   if (isAzureVoice(v)) return v;
-  const uri = isAzureVoice(fallback) ? fallback.voiceURI : AZURE_VOICES[0].uri;
+  const uri = isAzureVoice(fallback) ? fallback.voiceURI : (AZURE_VOICES.find((x) => !hidden.has(x.uri)) ?? AZURE_VOICES[0]).uri;
   return { ...v, voiceURI: uri, voiceName: AZURE_VOICES.find((x) => x.uri === uri)?.name };
 }
 

@@ -16,7 +16,11 @@ export type Route =
   | { name: 'edit'; id: number }
   | { name: 'wikisource' }
   | { name: 'poem'; id: number }
-  | { name: 'settings' };
+  | { name: 'settings'; page?: SettingsPage };
+
+/** Sous-menus des réglages (`#/reglages/azure`…). */
+export const SETTINGS_PAGES = ['voix', 'voix-affichees', 'prereglages', 'iphone', 'azure', 'test', 'sauvegarde', 'installation'] as const;
+export type SettingsPage = (typeof SETTINGS_PAGES)[number];
 
 export function parseRoute(hash: string): Route {
   const [, a, b] = hash.replace(/^#/, '').split('/');
@@ -39,7 +43,7 @@ export function parseRoute(hash: string): Route {
     case 'poeme':
       return id ? { name: 'poem', id } : { name: 'catalogue' };
     case 'reglages':
-      return { name: 'settings' };
+      return { name: 'settings', page: SETTINGS_PAGES.find((p) => p === b) };
     default:
       return { name: 'discover' };
   }

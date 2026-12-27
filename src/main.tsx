@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { addPoem, db, getSetting, putSetting } from './db';
+import { watchHiddenVoices } from './hiddenVoices';
 import seed from './seed.json';
 import './styles.css';
 
@@ -18,6 +19,7 @@ async function firstLaunch() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
+watchHiddenVoices();
 firstLaunch().catch((e) => console.error(e));
 
 createRoot(document.getElementById('root')!).render(

@@ -1,6 +1,7 @@
 /** « Lire à la suite » : confirmation du coût, puis lecture de plusieurs poèmes. */
 import { AZURE_FREE_CHARS, db, getAzureConfig, getAzureUsage, getDefaultVoice, resolveVoice, type Poem } from './db';
 import { pendingCost } from './azure';
+import { hiddenVoices } from './hiddenVoices';
 import { go, toast } from './hooks';
 import { player } from './player';
 import { toAzure } from './ssml';
@@ -20,13 +21,13 @@ export async function startQueue(all: Poem[]) {
     title: p.title,
     poet: poets[i]?.name,
     text: p.text,
-    voice: toAzure(resolveVoice(p, poets[i], global).voice, global),
+    voice: toAzure(resolveVoice(p, poets[i], global).voice, global, hiddenVoices()),
   }));
 
   const cost = await pendingCost(items);
   if (cost.poems && !config) {
     player.close();
-    toast('La lecture à la suite demande une clé Azure.', { label: 'Réglages', run: () => go('/reglages') }, 8000);
+    toast('La lecture à la suite demande une clé Azure.', { label: 'Réglages', run: () => go('/reglages/azure') }, 8000);
     return;
   }
   const lines: string[] = [];

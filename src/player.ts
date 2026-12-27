@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import { AudioPlayer, type PrepareResult } from './audioPlayer';
 import { getDefaultVoice, type VoiceSettings } from './db';
+import { hiddenVoices } from './hiddenVoices';
 import { toast } from './hooks';
 import { INITIAL, SpeechPlayer, type PlayItem, type PlayerState } from './speech';
 import { isAzureVoice, toAzure } from './ssml';
@@ -41,7 +42,7 @@ class Player {
 
   /** Voix réellement utilisée : dans une suite, toujours une voix Azure. */
   private effective(voice: VoiceSettings) {
-    return this.queueVoice ? toAzure(voice, this.queueVoice) : voice;
+    return this.queueVoice ? toAzure(voice, this.queueVoice, hiddenVoices()) : voice;
   }
 
   private inQueue(poemId: number) {
