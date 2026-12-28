@@ -22,7 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run seed2 2>&1 | tee seed-2.log
         shell: bash
-      - run: |
+      - if: always()
+        run: |
           git pull -q
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
