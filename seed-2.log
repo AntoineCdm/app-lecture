@@ -1,0 +1,171 @@
+
+> a-voix-haute@1.0.0 seed2
+> esbuild scripts/build-seed-2.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/build-seed-2.mjs && node --dns-result-order=ipv4first node_modules/.tmp/build-seed-2.mjs
+
+
+  node_modules/.tmp/build-seed-2.mjs  817.1kb
+
+⚡ Done in 41ms
+✓ Charles Baudelaire | La Fontaine de sang | Les Fleurs du mal (1868) | 14 vers
+✓ Arthur Rimbaud | Ma Bohême | Poésies complètes (1895) | 14 vers
+✓ Guillaume Apollinaire | Le Pont Mirabeau | Alcools (1920) | 24 vers
+✓ Charles Baudelaire | L’Ennemi | Les Fleurs du mal (1868) | 14 vers
+  … 429, attente de 20 s
+✓ Paul Verlaine | « Il pleure dans mon cœur » | Romances sans paroles (1902) | 16 vers
+  … 429, attente de 42 s
+✗ Hugo — Murs, ville, et port
+    pages vues : Les Orientales/Les Djinns ; Petit Traité de versification française (Grammont)/Partie II/Chapitre V ; Les Orientales/Grenade ; La Légende des siècles/La Conscience ; En voyage, tome II (Hugo, éd. 1910)/Voyages et excursions/1865 ; En voyage, tome II (Hugo, éd. 1910)/Alpes et Pyrénées/B/9 ; En voyage, tome II (Hugo, éd. 1910)/Alpes et Pyrénées/C/14
+  … 429, attente de 42 s
+✗ Labé — Je vis, je meurs
+    pages vues : Élégies et Sonnets/Ie vis, ie meurs : ie me brule et me noye… ; Chefs-d’œuvre poétiques des dames françaises/Louise Labé ; Anthologie féminine/Louise Labbé ; Anciens poètes français/Louise Labe ; Les Muses françaises/Louise Labbé ; Le Livre des sonnets/Je vis, ie meurs : ie me brûle & me noye ; Élégies et Sonnets/Tout aussi tot que ie commence à prendre… ; Élégies et Sonnets/On voit mourir toute chose animee… ; Élégies et Sonnets ; Le Livre des sonnets/Tant que mes yeus pourront larmes espandre
+✓ Charles Baudelaire | Élévation | Les Fleurs du mal (1868) | 20 vers
+✓ Jean de La Fontaine | La Cigale et la Fourmi | Fables choisies, mises en vers (1678) | 22 vers
+✓ Arthur Rimbaud | Sensation | Poésies complètes (1895) | 8 vers
+  … 429, attente de 43 s
+✓ Stéphane Mallarmé | Brise marine (Stéphane Mallarmé) | Les poésies de Stéphane Mallarmé (1887) | 16 vers
+✓ Charles Baudelaire | La Vie antérieure | Les Fleurs du mal (1868) | 14 vers
+✓ Gérard de Nerval | Fantaisie (Nerval) | Petits châteaux de Bohême (1853) | 16 vers
+✓ Marceline Desbordes-Valmore | 04 | XII Élégies (1925) | 9 vers
+  … 429, attente de 42 s
+✓ Joachim du Bellay | J. du Bellay | Les Poètes du terroir (1909) | 115 vers
+✓ Charles Baudelaire | L’Homme et la mer | Les Fleurs du mal (1868) | 16 vers
+✓ Alfred de Musset | Tristesse | Poésies nouvelles (1836-1852) (1857) | 15 vers
+✓ Arthur Rimbaud | Voyelles | Poésies complètes (1895) | 14 vers
+  … 429, attente de 43 s
+✓ Émile Nelligan | Soir d’hiver | Émile Nelligan et son œuvre (1903) | 20 vers
+✓ Charles Baudelaire | La Beauté | Les Fleurs du mal (1868) | 14 vers
+✓ Leconte de Lisle | Midi | Poèmes antiques (1886) | 32 vers
+✓ François Villon | Ballade des pendus | Œuvres complètes de François Villon (1876) | 35 vers
+  … 429, attente de 42 s
+✓ Paul Verlaine | Green | Romances sans paroles (1902) | 12 vers
+✓ Charles Baudelaire | Parfum exotique | Les Fleurs du mal (1868) | 14 vers
+✓ Charles Cros | Le Hareng saur | Le Coffret de santal (1879) | 21 vers
+✓ Victor Hugo | Oceano nox | Les Rayons et les Ombres (1909) | 48 vers
+✓ Arthur Rimbaud | Le Bateau ivre | Poésies complètes (1895) | 100 vers
+  … 429, attente de 43 s
+✓ Guillaume Apollinaire | Les Colchiques | Alcools (1920) | 15 vers
+✓ Charles Baudelaire | La Chevelure | Les Fleurs du mal (1868) | 35 vers
+✓ Pierre de Ronsard | Quand vous serez bien vieille | Le second livre des Sonnets pour Hélène (1921) | 14 vers
+✓ Jules Laforgue | Complainte de la Lune en province | Poésies complètes (1894) | 30 vers
+✓ Théophile Gautier | L’Art | Émaux et Camées (1890) | 56 vers
+  … 429, attente de 42 s
+✓ Charles Baudelaire | Une charogne | Les Fleurs du mal (1868) | 48 vers
+✓ Alfred de Vigny | La Mort du loup | Les Destinées (recueil) (1864) | 90 vers
+✓ Émile Verhaeren | Le Vent (Verhaeren) | Poèmes (IIIe série) () | 63 vers
+  … 429, attente de 43 s
+✗ Rimbaud — Sur l’onde calme et noire où dorment les étoiles
+    pages vues : Poésies (Rimbaud)/éd. Vanier, 1895/Ophélie ; Ophélie ; Reliquaire, poésies/Ophélie ; Œuvres (Rimbaud)/Poésies/Ophélie ; Anthologie des poètes français contemporains/Tome premier ; Anthologie des poètes français contemporains/Tome troisième ; Où nous en sommes ; Anthologie des poètes français contemporains/Tome deuxième ; L’Hiver en méditation
+✓ Anna de Noailles | L’Empreinte | Le Cœur innombrable (1901) | 20 vers
+  … 429, attente de 41 s
+✓ Charles Baudelaire | Le Balcon | Les Fleurs du mal (1868) | 30 vers
+✓ Tristan Corbière | Le Crapaud (Corbière) | Les Amours jaunes (1873) | 15 vers
+✓ Alphonse de Lamartine | L’Isolement | Méditations poétiques (1820) | 52 vers
+✓ Paul Verlaine | Clair de lune | Fêtes galantes (1902) | 12 vers
+  … 429, attente de 42 s
+✓ Charles Baudelaire | Harmonie du soir | Les Fleurs du mal (1868) | 16 vers
+✓ Jean de La Fontaine | Le Corbeau et le Renard | Fables (1897) | 18 vers
+✓ Sully Prudhomme | Le Vase brisé | Œuvres de Sully Prudhomme (1900) | 20 vers
+  … 429, attente de 43 s
+✗ Rimbaud — On n’est pas sérieux, quand on a dix-sept ans
+    pages vues : Poésies (Rimbaud)/éd. Vanier, 1895/Roman ; Poésies (Rimbaud)/éd. Vanier, 1895/Préface de Paul Verlaine ; Œuvres (Rimbaud)/Poésies/Roman ; Œuvres posthumes (Verlaine)/Préface aux poésies complètes ; Œuvres posthumes (Verlaine)/Texte entier/Volume 2 ; Trois Lettres inédites (Rimbaud) (NRF 8) ; Jean-Arthur Rimbaud (Berrichon)/Appendice ; Rimbaud, l’artiste et l’être moral/2 ; Le Double Rimbaud ; Jean-Arthur Rimbaud (Berrichon)/Première partie
+  … 429, attente de 42 s
+✓ Paul Valéry | Les Pas |  (1933) | 16 vers
+✓ Charles Baudelaire | L’Invitation au voyage | Les Fleurs du mal (1868) | 42 vers
+✓ Victor Hugo | « Elle avait pris ce pli dans son âge enfantin » | Les Contemplations (1911) | 26 vers
+✓ José-Maria de Heredia | Antoine et Cléopâtre | Les Trophées (1893) | 14 vers
+  … 429, attente de 42 s
+✗ Charles d’Orléans — Le temps a laissé son manteau
+    pages vues : Les Enfantines du bon pays de France/Le temps a laissé son manteau ; Œuvres complètes (Rimbaud)/Charles d’Orléans à Louis XI ; Œuvres (Rimbaud)/Premières proses/Charles d’Orléans à Louis XI ; Revue Musicale de Lyon 1904-05-04/Lieder français ; Statue de Marguerite de Valois à Angoulême, œuvre de M. Badiou de Latronchère ; Le temps a laissié son manteau ; Essais et Notices - Charles d’Orléans ; Nouvelle Biographie générale/ORLÉANS Charles, duc d’ ; Catherine de Médicis présente à Charles IX son royaume/15 ; Les États d’Orléans/01
+  … 429, attente de 42 s
+✓ Charles Baudelaire | Le Chat (« Viens, mon beau chat, sur mon cœur amoureux ») | Les Fleurs du mal (1868) | 14 vers
+✓ Guillaume Apollinaire | Automne Malade | Alcools (1920) | 23 vers
+✓ Stéphane Mallarmé | Apparition | Poésies (1914) | 16 vers
+✓ Arthur Rimbaud | Le Buffet | Poésies complètes (1895) | 14 vers
+✓ André Chénier | Élégie, XX | Élégies (1819) | 30 vers
+  … 429, attente de 43 s
+✓ Charles Baudelaire | Les Chats | Les Fleurs du mal (1868) | 14 vers
+✓ Paul Verlaine | Art poétique | Jadis et naguère (1902) | 36 vers
+✓ Francis Jammes | Prière pour aller au Paradis avec les ânes | Le Deuil des primevères (1920) | 33 vers
+✓ Marceline Desbordes-Valmore | 11 | XII Élégies (1925) | 20 vers
+  … 429, attente de 42 s
+✓ Charles Baudelaire | Les Hiboux | Les Fleurs du mal (1868) | 14 vers
+✗ Ronsard — Je vous envoie un bouquet
+    pages vues : Les Chefs-d’œuvre lyriques de Ronsard et de son école ; L’Arc d’Ulysse/À une belle Muse qui de Rome m’envoie une branche de laurier ; Les Noces de Médéric ; La Fille d’alliance de Montaigne - Essai ; Quelques poètes/06 ; Le Poète et l’Inspiration
+  … 429, attente de 43 s
+✓ Gérard de Nerval | Une allée au Luxembourg | Choix de poésies (1907) | 12 vers
+✓ Arthur Rimbaud | Au Cabaret-Vert, cinq heures du soir | Poésies complètes (1895) | 14 vers
+✓ Leconte de Lisle | Les Éléphants | Poèmes barbares (1900) | 44 vers
+✓ Charles Baudelaire | Spleen (« Quand le ciel bas et lourd pèse comme un couvercle ») | Les Fleurs du mal (1868) | 20 vers
+✓ Victor Hugo | Booz endormi | La Légende des siècles (1859) | 91 vers
+  … 429, attente de 42 s
+✓ Émile Nelligan | Le Vaisseau d’Or | Émile Nelligan et son œuvre (1903) | 14 vers
+✓ Félix Arvers | Sonnet imité de l’italien | Poésies de Félix Arvers (1900) | 14 vers
+✓ Guillaume Apollinaire | La Loreley | Alcools (1920) | 38 vers
+✓ Charles Baudelaire | Spleen (« J’ai plus de souvenirs que si j’avais mille ans ») | Les Fleurs du mal (1868) | 24 vers
+  … 429, attente de 43 s
+✓ Paul Verlaine | « Le ciel est, par-dessus le toit » | Sagesse (1902) | 16 vers
+  … 429, attente de 42 s
+✗ Du Bellay — France, mère des arts, des armes et des lois
+    pages vues : La Pléiade française/03 ; Un Centenaire oublié - Joachim du Bellay ; Revue littéraire - Les débuts de Venise dans notre littérature ; M. André Hallays ; L’Enracinement/Partie 3 ; Les Regrets (du Bellay) ; Du Bellay - Œuvres complètes, édition Séché, tome 1 ; Rabelais (Anatole France)/Suite de la vie de Rabelais - 1 ; Œuvres complètes de Joachim du Bellay - Tome 1 ; La Pléiade française/01
+✓ Arthur Rimbaud | Les Effarés | Poésies complètes (1895) | 36 vers
+✓ Théophile Gautier | Chinoiserie | Poésies diverses, 1833-1838 (1890) | 16 vers
+  … 429, attente de 42 s
+✓ Charles Baudelaire | Chant d’automne | Les Fleurs du mal (1868) | 28 vers
+✓ Pierre Corneille | Stances (Corneille, II) | Poésies diverses (1862) | 32 vers
+✓ Jules Laforgue | L’hiver qui vient | Poésies complètes (1894) | 84 vers
+✓ Jean de La Fontaine | Le Loup et l’Agneau | Fables (1874) | 29 vers
+  … 429, attente de 42 s
+✓ Charles Baudelaire | À une passante | Les Fleurs du mal (1868) | 14 vers
+✓ Renée Vivien | Ta forme est un éclair | Études et Préludes (1901) | 12 vers
+✓ Alfred de Musset | Ballade à la Lune | Premières Poésies (1863) | 136 vers
+✓ Stéphane Mallarmé | « Le vierge, le vivace et le bel aujourd’hui » | Poésies (1914) | 14 vers
+  … 429, attente de 43 s
+✓ Arthur Rimbaud | Éternité | Reliquaire, poésies (1891) | 24 vers
+✓ Charles Baudelaire | Recueillement | Les Fleurs du mal (1868) | 14 vers
+✓ Victor Hugo | Saison des semailles. Le soir | Les Chansons des rues et des bois (1933) | 20 vers
+✓ Albert Samain | Mon âme est une infante | Au jardin de l’infante (1921) | 45 vers
+✓ Guillaume Apollinaire | Nuit rhénane | Alcools (1920) | 13 vers
+  … 429, attente de 43 s
+✗ Villon — Dites-moi où, n’en quel pays
+    pages vues : François Villon (M. Schwob) ; Les Grotesques/François Villon ; François Villon (Gaston Paris)/La vie ; François Villon (Gaston Paris)/L’œuvre ; Le Littré de la Grand’Côte/3e éd., 1903/À n’un
+✓ Charles Baudelaire | La Mort des amants | Les Fleurs du mal (1868) | 14 vers
+  … 429, attente de 42 s
+✓ Paul Verlaine | Colloque sentimental | Fêtes galantes (1891) | 16 vers
+✓ José-Maria de Heredia | Soir de Bataille | Les Trophées (1893) | 14 vers
+  … 429, attente de 42 s
+✗ Labé — Baise m’encor, rebaise-moi et baise
+    pages vues : Élégies et Sonnets/Baise m’encor, rebaise moy et baise… ; Les Muses françaises/Louise Labbé ; Le Livre des sonnets/Baise m’encor, rebaise moy & baise ; Baise m’encor, rebaise moy et baise… ; Élégies et Sonnets/Ie fuis la vile, et temples et tous lieus… ; Élégies et Sonnets/Diane estant en l’espesseur d’un bois… ; Élégies et Sonnets
+✓ Charles Baudelaire | L’Horloge | Les Fleurs du mal (1868) | 24 vers
+✓ Alfred de Vigny | Le Cor | Poèmes antiques et modernes (1914) | 92 vers
+  … 429, attente de 43 s
+✓ Arthur Rimbaud | Vénus anadyomène | Poésies complètes (1895) | 14 vers
+✓ Charles Cros | Hiéroglyphe | Le Collier de griffes (1908) | 12 vers
+✓ Marceline Desbordes-Valmore | Qu’en avez-vous fait ? | Pauvres fleurs (1839) | 40 vers
+✓ Charles Baudelaire | Remords posthume | Les Fleurs du mal (1868) | 14 vers
+  … 429, attente de 42 s
+✗ Péguy — Heureux ceux qui sont morts pour la terre charnelle
+    pages vues : Anthologies anglo-saxonnes de poésie française ; Ève (Péguy) ; La Guerre vue d’une ambulance/03 ; Œuvres complètes de Charles Péguy/Tome 2/Introduction ; Le Porche du mystère de la deuxième vertu ; Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo ; Œuvres complètes de Charles Péguy/Tome 5/Le mystère de la charité de Jeanne d'Arc ; Œuvres complètes de Charles Péguy/Tome 1/Toujours de la grippe
+✓ Jean de La Fontaine | Le Chêne et le Roseau | Fables (1874) | 32 vers
+  … 429, attente de 42 s
+✓ Pierre de Ronsard | Comme on voit sur la branche au mois de May la rose |  (1923) | 14 vers
+✓ Charles Baudelaire | Le Cygne | Les Fleurs du mal (1868) | 52 vers
+✗ Toulet — Dans Arle, où sont les Aliscans
+    pages vues : 
+✓ Alphonse de Lamartine | L’Automne | Méditations poétiques (1820) | 32 vers
+  … 429, attente de 42 s
+✗ Hugo — Jeanne était au pain sec dans le cabinet noir
+    pages vues : Manuel de la parole/15/08 ; Grand âge et bas âge mêlés ; Victor Hugo - Carnets et dessins inédits ; Les Misérables/Tome 5/Livre 5/06 ; Correspondance de Victor Hugo/1825 ; Paris ou les sciences, les institutions et les mœurs au XIXe siècle/Le cabinet du docteur Gall ; Les Misérables (1908)/Tome 5/Livre 5/06
+  … 429, attente de 43 s
+✓ Paul Valéry | Le Cimetière marin |  (1933) | 144 vers
+✓ Charles Baudelaire | Réversibilité | Les Fleurs du mal (1861) | 25 vers
+✓ Leconte de Lisle | Le Rêve du jaguar | Poèmes barbares (1900) | 22 vers
+  … 429, attente de 42 s
+✗ Du Bellay — À vous, troupe légère
+    pages vues : Les Trophées/La belle Viole ; Anciens poètes français/Joachim du Bellay ; Les Chefs-d’œuvre lyriques de Ronsard et de son école ; Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo ; Divers jeux rustiques/D’un vanneur de bled aux vents ; La Pléiade française/03 ; Rabelais (Anatole France)/Suite de la vie de Rabelais - 1 ; L’Exilé (Abrantès)/4 ; Études de langue française/La Langue de la Pléïade
+  … 429, attente de 42 s
+✓ Paul Verlaine | Je suis venu, calme orphelin | Sagesse (1893) | 16 vers
+✓ Théophile Gautier | Premier Sourire du Printemps | Émaux et Camées (1890) | 32 vers
+✓ François de Malherbe | 02 | Les Chefs d’œuvre lyriques de Malherbe et de l’école classique (1908) | 40 vers
+✓ Gérard de Nerval | Vers dorés | Les Chimères (1856) | 14 vers
+
+100 poèmes écrits, 13 introuvables
