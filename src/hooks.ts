@@ -18,7 +18,7 @@ export type Route =
   | { name: 'new' }
   | { name: 'edit'; id: number }
   | { name: 'wikisource' }
-  | { name: 'poem'; id: number }
+  | { name: 'poem'; id: number; playlistId?: number }
   | { name: 'settings'; page?: SettingsPage };
 
 /** Sous-menus des réglages (`#/reglages/azure`…). */
@@ -26,7 +26,7 @@ export const SETTINGS_PAGES = ['voix', 'voix-affichees', 'prereglages', 'iphone'
 export type SettingsPage = (typeof SETTINGS_PAGES)[number];
 
 export function parseRoute(hash: string): Route {
-  const [, a, b] = hash.replace(/^#/, '').split('/');
+  const [, a, b, c, d] = hash.replace(/^#/, '').split('/');
   const id = Number(b);
   switch (a) {
     case 'bibliotheque':
@@ -50,13 +50,16 @@ export function parseRoute(hash: string): Route {
     case 'wikisource':
       return { name: 'wikisource' };
     case 'poeme':
-      return id ? { name: 'poem', id } : { name: 'catalogue' };
+      return id ? { name: 'poem', id, playlistId: (c === 'playlist' && Number(d)) || undefined } : { name: 'catalogue' };
     case 'reglages':
       return { name: 'settings', page: SETTINGS_PAGES.find((p) => p === b) };
     default:
       return { name: 'discover' };
   }
 }
+
+/** Adresse d'un poème ; ouvert depuis une playlist, il est suivi des poèmes de celle-ci. */
+export const poemPath = (id: number, playlistId?: number) => `/poeme/${id}` + (playlistId ? `/playlist/${playlistId}` : '');
 
 export function useRoute(): [Route, string] {
   const [hash, setHash] = useState(location.hash);

@@ -81,8 +81,11 @@ export class AudioPlayer {
     unlock(this.element(), this.silentUrl);
   }
 
-  /** Prépare l'audio de tous les poèmes, puis lance la lecture. Lève une erreur si aucun n'est disponible. */
-  async play(items: PlayItem[], start = 0, fromLine?: number): Promise<PrepareResult | null> {
+  /**
+   * Prépare l'audio de tous les poèmes, puis lance la lecture. Lève une erreur si aucun n'est disponible.
+   * `follow` donne les poèmes à enchaîner ensuite : ajoutés au même fichier, seulement s'ils sont déjà enregistrés.
+   */
+  async play(items: PlayItem[], start = 0, fromLine?: number, follow?: () => Promise<PlayItem[]>): Promise<PrepareResult | null> {
     this.stopTicker();
     this.unlock();
     const gen = ++this.gen;
@@ -97,6 +100,7 @@ export class AudioPlayer {
       line: fromLine ?? -1,
       preparing: { done: 0, total: items.length },
       queue: this.isQueue ? { index: start, total: items.length } : null,
+      playlistId: first.playlistId,
     });
     this.showMetadata(first);
 
@@ -119,6 +123,19 @@ export class AudioPlayer {
       throw error ?? new Error('Ce poème ne contient aucun texte à lire.');
     }
 
+    if (follow) {
+      // L'enchaînement est un plus : s'il échoue, le poème demandé est lu quand même.
+      const next = await follow().catch((e) => (console.warn('Enchaînement :', e), []));
+      for (const item of next) {
+        if (cancelled()) return null;
+        const clip = await getClip(item.text, item.voice, { cacheOnly: true }).catch(() => null);
+        if (clip) clips.push({ item, clip });
+      }
+      if (cancelled()) return null;
+      this.isQueue = clips.length > 1;
+      this.set({ chained: this.isQueue, queue: this.isQueue ? { index: 0, total: clips.length } : null });
+    }
+
     const { data, segments } = buildTimeline(clips.map((c) => c.clip));
     this.items = clips.map((c) => c.item);
     this.segments = segments;
@@ -136,7 +153,7 @@ export class AudioPlayer {
     this.show(index, fromLine ?? this.segments[index].marks[0]?.[0] ?? 0);
     this.setHandlers();
     this.resume();
-    return { missing: items.length - clips.length, error: error ? (error as Error).message : '' };
+    return { missing: Math.max(0, items.length - clips.length), error: error ? (error as Error).message : '' };
   }
 
   private seekWhenLoaded(el: HTMLAudioElement, at: number) {
@@ -300,6 +317,11 @@ export class AudioPlayer {
     this.setPlaying(false);
     this.ready = false;
     if (wasActive) this.set({ error: 'Réglage modifié : touchez Lecture pour l’appliquer.' });
+  }
+
+  setRate(poemId: number, rate: number) {
+    const item = this.items.find((x) => x.poemId === poemId);
+    if (item && item.voice.rate !== rate) this.updateVoice(poemId, { ...item.voice, rate });
   }
 
   /** Court extrait pour essayer une voix. */

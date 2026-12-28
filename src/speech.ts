@@ -123,6 +123,10 @@ export interface PlayItem {
   poet?: string;
   text: string;
   voice: VoiceSettings;
+  /** Playlist d'où vient le poème : l'enchaînement en suit l'ordre. */
+  playlistId?: number;
+  /** Ne pas enchaîner sur le poème suivant. */
+  alone?: boolean;
 }
 
 /** État commun aux deux moteurs de lecture. */
@@ -137,9 +141,12 @@ export interface PlayerState {
   preparing: { done: number; total: number } | null;
   /** Position dans une suite de poèmes. */
   queue: { index: number; total: number } | null;
+  /** La suite est l'enchaînement automatique des poèmes téléchargés, pas « Lire à la suite ». */
+  chained: boolean;
+  playlistId?: number;
 }
 
-export const INITIAL: PlayerState = { poemId: null, title: '', playing: false, line: -1, error: '', preparing: null, queue: null };
+export const INITIAL: PlayerState = { poemId: null, title: '', playing: false, line: -1, error: '', preparing: null, queue: null, chained: false };
 
 type WakeLockSentinelLike = { release: () => Promise<void>; addEventListener: (t: string, f: () => void) => void };
 

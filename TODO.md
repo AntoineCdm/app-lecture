@@ -40,7 +40,13 @@ Fournisseur retenu : **Azure Speech**.
   - 👤 Bibliothèque › Playlists : créer une playlist, y ajouter des poèmes, changer l'ordre, « Lire à la suite ».
   - 👤 Vérifier que les poèmes, notes et réglages déjà enregistrés sont toujours là après la mise à jour.
 
-## 4. Plus tard
+## 4. Poèmes téléchargés
+
+- [~] Icône nuage / téléchargé et enchaînement sur le poème téléchargé suivant : écrits et testés dans Chromium, reste à valider sur l'iPhone.
+  - 👤 Lire un poème téléchargé, écran verrouillé : le suivant démarre-t-il ?
+  - 👤 Le délai entre l'appui sur Lecture et le son reste-t-il acceptable avec beaucoup de poèmes téléchargés ?
+
+## 5. Plus tard
 
 - [ ] Deuxième fournisseur de voix : Mistral Voxtral (payant, environ 15 $ par million de caractères).
 - [ ] Autres langues que le français.

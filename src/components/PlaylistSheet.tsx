@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { compareFr, db, getOrCreatePlaylist, setInPlaylist } from '../db';
 import { Icon } from './Icon';
@@ -30,13 +31,26 @@ export function PlaylistSheet({ poemId, onClose }: { poemId: number; onClose: ()
 }
 
 /** Ligne de liste à cocher. */
-export function CheckRow({ title, sub, checked, onChange }: { title: string; sub?: string; checked: boolean; onChange: (on: boolean) => void }) {
+export function CheckRow({
+  title,
+  sub,
+  extra,
+  checked,
+  onChange,
+}: {
+  title: string;
+  sub?: string;
+  extra?: ReactNode;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
   return (
     <button type="button" className="row static" aria-pressed={checked} onClick={() => onChange(!checked)}>
       <span className="row-main">
         <span className="row-title">{title}</span>
         {sub && <span className="row-sub">{sub}</span>}
       </span>
+      {extra}
       <span className="row-check">
         <Icon name="check" size={16} />
       </span>

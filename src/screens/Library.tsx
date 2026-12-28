@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { compareFr, db, initialOf, sortNameFor, titleSortKey, type Poem } from '../db';
+import { compareFr, db, groupByCollection, initialOf, sortNameFor } from '../db';
 import { back, go, useRestoreScroll } from '../hooks';
 import { Empty, MiniStars } from '../components/Controls';
 import { LibraryTabs } from './Playlists';
+import { DownloadIcon } from '../components/DownloadIcon';
 import { Icon } from '../components/Icon';
 import { VoiceSheet } from '../components/VoiceSheet';
 import { startQueue } from '../queue';
@@ -96,13 +97,7 @@ export function PoetView({ id }: { id: number }) {
     if (!poet) return { poet: undefined, groups: [] };
     const poems = (await db.poems.where('poetId').equals(id).toArray()).filter((p) => p.status !== 'discarded');
     const collections = await db.collections.where('poetId').equals(id).toArray();
-    const sortPoems = (list: Poem[]) => list.sort((a, b) => compareFr(titleSortKey(a.title), titleSortKey(b.title)));
-    const groups = collections
-      .map((c) => ({ collection: c, poems: sortPoems(poems.filter((p) => p.collectionId === c.id)) }))
-      .filter((g) => g.poems.length)
-      .sort((a, b) => (a.collection.year || '9999').localeCompare(b.collection.year || '9999') || compareFr(a.collection.title, b.collection.title));
-    const loose = sortPoems(poems.filter((p) => p.collectionId == null || !collections.some((c) => c.id === p.collectionId)));
-    return { poet, groups: loose.length ? [...groups, { collection: null, poems: loose }] : groups };
+    return { poet, groups: groupByCollection(poems, collections) };
   }, [id]);
   const [voiceOpen, setVoiceOpen] = useState(false);
   useRestoreScroll(`poet-${id}`, !!data);
@@ -190,6 +185,7 @@ export function PoetView({ id }: { id: number }) {
                     <span className="row-sub">{firstLine(p.text)}</span>
                   </span>
                   <MiniStars value={p.rating} />
+                  <DownloadIcon poemId={p.id!} />
                 </button>
               </li>
             ))}
