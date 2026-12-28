@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { compareFr, db, initialOf, titleSortKey, type Poem } from '../db';
 import { fold, go, useRestoreScroll, useSessionState } from '../hooks';
 import { Empty, MiniStars, STATUS_LABEL } from '../components/Controls';
+import { DownloadIcon } from '../components/DownloadIcon';
 import { Icon } from '../components/Icon';
 import { startQueue } from '../queue';
 
@@ -161,6 +162,7 @@ export function Catalogue() {
                       </span>
                     </span>
                     <MiniStars value={r.poem.rating} />
+                    <DownloadIcon poemId={r.poem.id!} />
                   </button>
                 </li>
               ))}

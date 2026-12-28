@@ -12,6 +12,7 @@ Pas besoin de Mac ni de licence développeur Apple.
 - **Voix Azure** (facultatif, avec sa propre clé) : voix de meilleure qualité, conçues pour continuer écran éteint. L'audio généré est gardé sur le téléphone.
 - **Playlists** : listes nommées de poèmes (Bibliothèque › Playlists), dans l'ordre de votre choix.
 - **Lecture à la suite** : le catalogue filtré, un poète, un recueil ou une playlist, jusqu'à 50 poèmes (demande une clé Azure).
+- **Poèmes téléchargés** : un nuage signale un audio Azure à générer, une flèche cerclée un audio déjà sur le téléphone. À la fin d'un poème, la lecture passe au suivant déjà téléchargé (même poète, puis poète suivant ; ou ordre de la playlist).
 - **Réglage de voix à trois niveaux** : *ce poème* › *le poète* › *par défaut*, plus des préréglages nommés.
 - **Voix affichées** : chaque voix peut être masquée des listes de choix (*Réglages* › *Voix affichées*).
 - **Ajout** : recherche sur [Wikisource](https://fr.wikisource.org) (un poème ou un recueil entier), texte collé ou fichier .txt.

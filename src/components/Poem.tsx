@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { resolveVoice, saveVoice, type Poem, type Poet } from '../db';
+import { DEFAULT_VOICE, resolveVoice, saveVoice, type Poem, type Poet } from '../db';
 import { useDefaultVoice } from '../hooks';
 import { player, usePlayer } from '../player';
 import { fmtRate, type PlayItem } from '../speech';
@@ -9,18 +9,20 @@ import { Stepper } from './Controls';
 import { Icon } from './Icon';
 
 /** Réglage effectif d'un poème + commandes de lecture associées. */
-export function usePoemPlayback(poem: Poem | undefined, poet: Poet | undefined) {
+export function usePoemPlayback(poem: Poem | undefined, poet: Poet | undefined, options: Pick<PlayItem, 'playlistId' | 'alone'> = {}) {
   const global = useDefaultVoice();
   const { voice, source } = resolveVoice(poem, poet, global);
   const state = usePlayer();
-  const item: PlayItem | null = poem?.id != null ? { poemId: poem.id, title: poem.title, poet: poet?.name, text: poem.text, voice } : null;
+  const item: PlayItem | null = poem?.id != null ? { poemId: poem.id, title: poem.title, poet: poet?.name, text: poem.text, voice, ...options } : null;
   const isCurrent = poem?.id != null && state.poemId === poem.id;
 
   // Le réglage change pendant la lecture : on l'applique tout de suite.
+  // Tant que le réglage par défaut n'est pas chargé, la voix est provisoire : l'appliquer couperait la lecture.
+  const loaded = global !== DEFAULT_VOICE;
   const voiceKey = JSON.stringify(voice);
   useEffect(() => {
-    if (poem?.id != null) player.updateVoice(poem.id, voice);
-  }, [poem?.id, voiceKey]);
+    if (loaded && poem?.id != null) player.updateVoice(poem.id, voice);
+  }, [loaded, poem?.id, voiceKey]);
 
   return {
     voice,
@@ -125,7 +127,7 @@ export function PlayerBar({
         </button>
       </div>
       {preparing && <p className="player-status">{preparingLabel(preparing)}</p>}
-      {isCurrent && state.queue && !preparing && (
+      {isCurrent && state.queue && !state.chained && !preparing && (
         <p className="player-status">
           Poème {state.queue.index + 1} sur {state.queue.total}
         </p>

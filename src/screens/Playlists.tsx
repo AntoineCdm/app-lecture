@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { compareFr, db, getOrCreatePlaylist, getPlaylistPoems, movePlaylistPoem, renamePlaylist, setInPlaylist, titleSortKey } from '../db';
-import { back, fold, go, toast, useRestoreScroll } from '../hooks';
+import { back, fold, go, poemPath, toast, useRestoreScroll } from '../hooks';
 import { Empty, MiniStars, Segmented } from '../components/Controls';
+import { DownloadIcon } from '../components/DownloadIcon';
 import { Icon } from '../components/Icon';
 import { CheckRow } from '../components/PlaylistSheet';
 import { startQueue } from '../queue';
@@ -153,12 +154,13 @@ export function PlaylistView({ id }: { id: number }) {
                 </button>
               </div>
             ) : (
-              <button type="button" className="row" onClick={() => go(`/poeme/${p.id}`)}>
+              <button type="button" className="row" onClick={() => go(poemPath(p.id!, id))}>
                 <span className="row-main">
                   <span className="row-title">{p.title}</span>
                   <span className="row-sub">{poets.get(p.poetId)}</span>
                 </span>
                 <MiniStars value={p.rating} />
+                <DownloadIcon poemId={p.id!} />
               </button>
             )}
           </li>
@@ -220,7 +222,7 @@ export function PlaylistAdd({ id }: { id: number }) {
       <ul className="list">
         {shown.map((r) => (
           <li key={r.id}>
-            <CheckRow title={r.title} sub={r.poet} checked={playlist.poemIds.includes(r.id)} onChange={(on) => setInPlaylist(id, r.id, on)} />
+            <CheckRow title={r.title} sub={r.poet} extra={<DownloadIcon poemId={r.id} />} checked={playlist.poemIds.includes(r.id)} onChange={(on) => setInPlaylist(id, r.id, on)} />
           </li>
         ))}
       </ul>

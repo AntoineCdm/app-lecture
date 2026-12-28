@@ -134,6 +134,17 @@ export function initialOf(text: string): string {
   return /[A-Z]/.test(c) ? c : '#';
 }
 
+/** Poèmes d'un poète par recueil, du plus ancien au plus récent, puis les poèmes sans recueil ; par titre dans chaque groupe. */
+export function groupByCollection(poems: Poem[], collections: Collection[]): { collection: Collection | null; poems: Poem[] }[] {
+  const byTitle = (list: Poem[]) => list.sort((a, b) => compareFr(titleSortKey(a.title), titleSortKey(b.title)));
+  const groups = collections
+    .map((c) => ({ collection: c, poems: byTitle(poems.filter((p) => p.collectionId === c.id)) }))
+    .filter((g) => g.poems.length)
+    .sort((a, b) => (a.collection.year || '9999').localeCompare(b.collection.year || '9999') || compareFr(a.collection.title, b.collection.title));
+  const loose = byTitle(poems.filter((p) => p.collectionId == null || !collections.some((c) => c.id === p.collectionId)));
+  return loose.length ? [...groups, { collection: null, poems: loose }] : groups;
+}
+
 const PARTICLES = new Set(['de', 'du', 'des', "d'", 'd’']);
 
 /** « Gérard de Nerval » → « Nerval Gérard » ; « Jean de La Fontaine » → « La Fontaine Jean ». */

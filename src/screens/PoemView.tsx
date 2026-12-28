@@ -6,12 +6,13 @@ import { useHiddenVoices } from '../hiddenVoices';
 import { azureVoiceName } from '../ssml';
 import { findVoice, useVoices, voiceDisplayName } from '../speech';
 import { Empty, Segmented, Stars } from '../components/Controls';
+import { DownloadIcon } from '../components/DownloadIcon';
 import { Icon } from '../components/Icon';
 import { PlayerBar, PoemText, usePoemPlayback } from '../components/Poem';
 import { PlaylistSheet } from '../components/PlaylistSheet';
 import { VoiceSheet } from '../components/VoiceSheet';
 
-export function PoemView({ id }: { id: number }) {
+export function PoemView({ id, playlistId }: { id: number; playlistId?: number }) {
   const data = useLiveQuery(async () => {
     const poem = await db.poems.get(id);
     if (!poem) return { poem: undefined };
@@ -25,7 +26,7 @@ export function PoemView({ id }: { id: number }) {
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const voices = useVoices();
   const hidden = useHiddenVoices();
-  const playback = usePoemPlayback(data?.poem, data?.poet);
+  const playback = usePoemPlayback(data?.poem, data?.poet, { playlistId });
 
   if (!data) return null;
   const { poem, poet, collection } = data;
@@ -66,7 +67,10 @@ export function PoemView({ id }: { id: number }) {
       </header>
 
       <div className="poem-head">
-        <h1 className="poem-title">{poem.title}</h1>
+        <h1 className="poem-title">
+          {poem.title}
+          <DownloadIcon poemId={poem.id!} size={22} />
+        </h1>
         <p className="byline">
           {poet && (
             <button type="button" className="link-btn" onClick={() => go(`/poete/${poet.id}`)}>

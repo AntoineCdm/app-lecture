@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { watchDownloads } from './downloads';
 import { watchHiddenVoices } from './hiddenVoices';
 import { seedNewPoems } from './seed';
 import './styles.css';
@@ -13,6 +14,7 @@ async function prepareLibrary() {
 }
 
 watchHiddenVoices();
+watchDownloads();
 prepareLibrary().catch((e) => console.error(e));
 
 createRoot(document.getElementById('root')!).render(

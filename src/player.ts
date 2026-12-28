@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { AudioPlayer, type PrepareResult } from './audioPlayer';
+import { downloadedAfter } from './downloads';
 import { getDefaultVoice, type VoiceSettings } from './db';
 import { hiddenVoices } from './hiddenVoices';
 import { toast } from './hooks';
@@ -75,7 +76,10 @@ class Player {
 
   private playAudio(items: PlayItem[], start: number, line?: number) {
     this.use(this.audio);
-    this.audio.play(items, start, line).then(
+    const [first] = items;
+    // Un poème lu seul est suivi des poèmes déjà téléchargés.
+    const follow = items.length === 1 && !this.queueVoice && !first.alone ? () => downloadedAfter(first.poemId, first.playlistId) : undefined;
+    this.audio.play(items, start, line, follow).then(
       (r) => this.report(r),
       (e: Error) => {
         if (this.engine !== this.audio) return;
@@ -144,6 +148,11 @@ class Player {
       return;
     }
     this.engine.updateVoice(poemId, v);
+  }
+
+  /** Change seulement la vitesse, sans jamais interrompre la lecture. */
+  setRate(poemId: number, rate: number) {
+    if (this.engine === this.audio) this.audio.setRate(poemId, rate);
   }
 
   /** Lit un court extrait pour essayer une voix. */

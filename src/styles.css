@@ -318,6 +318,22 @@ h3 {
   background: var(--accent);
 }
 
+.download-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.download-icon.downloaded {
+  color: var(--keep);
+}
+
+.poem-title .download-icon,
+.card-title .download-icon {
+  margin-left: 8px;
+  vertical-align: -2px;
+}
+
 .mini-stars {
   color: var(--star);
   font-size: 12px;

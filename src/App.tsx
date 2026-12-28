@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, resolveVoice } from './db';
-import { dismissToast, go, rememberScroll, useDefaultVoice, useRoute, useToast, type Route } from './hooks';
+import { db, DEFAULT_VOICE, resolveVoice } from './db';
+import { dismissToast, go, poemPath, rememberScroll, useDefaultVoice, useRoute, useToast, type Route } from './hooks';
 import { preparingLabel } from './components/Poem';
 import { player, usePlayer } from './player';
 import { Icon } from './components/Icon';
@@ -105,7 +105,7 @@ function renderRoute(route: Route) {
     case 'wikisource':
       return <Wikisource />;
     case 'poem':
-      return <PoemView id={route.id} />;
+      return <PoemView id={route.id} playlistId={route.playlistId} />;
     case 'settings':
       return <Settings page={route.page} />;
   }
@@ -127,26 +127,37 @@ function MiniPlayer({ route }: { route: Route }) {
     const before = previousId.current;
     previousId.current = state.poemId;
     if (state.queue && state.poemId != null && before !== state.poemId && route.name === 'poem' && route.id === before) {
-      go(`/poeme/${state.poemId}`, true);
+      go(poemPath(state.poemId, route.playlistId), true);
     }
   }, [state.poemId]);
+
+  // Les poèmes enchaînés sont préparés d'avance : chacun prend la vitesse réglée au moment où il commence.
+  const { voice } = resolveVoice(data?.poem, data?.poet, global);
+  useEffect(() => {
+    if (data && global !== DEFAULT_VOICE) player.setRate(data.poem.id!, voice.rate);
+  }, [data?.poem.id, global, voice.rate]);
 
   const onScreen = (route.name === 'poem' && route.id === state.poemId) || route.name === 'discover';
   if (state.poemId == null || onScreen || !data) return null;
 
-  const toggle = () => {
-    const { voice } = resolveVoice(data.poem, data.poet, global);
-    player.toggle({ poemId: data.poem.id!, title: data.poem.title, poet: data.poet?.name, text: data.poem.text, voice });
-  };
+  const toggle = () =>
+    player.toggle({
+      poemId: data.poem.id!,
+      title: data.poem.title,
+      poet: data.poet?.name,
+      text: data.poem.text,
+      voice,
+      playlistId: state.playlistId,
+    });
 
   return (
     <div className="mini-player">
-      <button type="button" className="mini-info" onClick={() => go(`/poeme/${state.poemId}`)}>
+      <button type="button" className="mini-info" onClick={() => go(poemPath(data.poem.id!, state.playlistId))}>
         <strong>{data.poem.title}</strong>
         <small>
           {state.preparing
             ? preparingLabel(state.preparing)
-            : [data.poet?.name, state.queue && `${state.queue.index + 1} sur ${state.queue.total}`].filter(Boolean).join(' · ')}
+            : [data.poet?.name, state.queue && !state.chained && `${state.queue.index + 1} sur ${state.queue.total}`].filter(Boolean).join(' · ')}
         </small>
       </button>
       <button type="button" className="icon-btn" aria-label={state.playing ? 'Pause' : 'Lire'} onClick={toggle}>

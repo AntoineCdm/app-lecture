@@ -4,8 +4,12 @@ import { db, setRating, setStatus, type Status } from '../db';
 import { go, isIOS, isStandalone, toast } from '../hooks';
 import { player } from '../player';
 import { Empty, Stars } from '../components/Controls';
+import { DownloadIcon } from '../components/DownloadIcon';
 import { Icon } from '../components/Icon';
 import { PoemText, preparingLabel, usePoemPlayback } from '../components/Poem';
+
+/** Ici, on trie un poème à la fois : la lecture ne passe pas au suivant. */
+const ALONE = { alone: true };
 
 export function Discover() {
   const inbox = useLiveQuery(() => db.poems.where('status').equals('inbox').sortBy('createdAt'));
@@ -19,7 +23,7 @@ export function Discover() {
   const poem = list[i];
   const poet = poets.find((p) => p.id === poem?.poetId);
   const collection = collections.find((c) => c.id === poem?.collectionId);
-  const playback = usePoemPlayback(poem, poet);
+  const playback = usePoemPlayback(poem, poet, ALONE);
 
   const decide = async (status: Status) => {
     if (!poem?.id) return;
@@ -88,7 +92,10 @@ export function Discover() {
 
       <article className="card">
         <button type="button" className="card-title" onClick={() => go(`/poeme/${poem.id}`)}>
-          <h2>{poem.title}</h2>
+          <h2>
+            {poem.title}
+            <DownloadIcon poemId={poem.id!} size={20} />
+          </h2>
           <p className="byline">
             {poet?.name}
             {collection && (
