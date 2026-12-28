@@ -20,13 +20,11 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Données, playlists, tri par nom de famille, sauvegarde JSON | `src/db.ts` (ajout à une playlist depuis un poème : `src/components/PlaylistSheet.tsx`) |
 | Adresses des écrans, retour, défilement, messages | `src/hooks.ts` |
 | Onglets, mini-lecteur, bandeau de mise à jour | `src/App.tsx` |
-| Texte du poème et barre de lecture | `src/components/Poem.tsx` |
+| Texte du poème et barre de lecture (étoiles, curseurs, segments : `Controls.tsx`) | `src/components/Poem.tsx` |
 | Réglage de voix (poème, poète, défaut) et préréglages | `src/components/VoiceSheet.tsx`, `VoiceEditor.tsx` (feuille : `Sheet.tsx`) |
-| Étoiles, curseurs − / +, segments | `src/components/Controls.tsx` |
 | Clé et région Azure, vérification | `src/db.ts` (`getAzureConfig`), `src/azure.ts` (`checkAccess`), `src/screens/Settings.tsx` (`AzureSettings`) |
 | Import Wikisource | `src/wikisource.ts` (analyse), `src/screens/Wikisource.tsx` (écran) |
-| Apparence | `src/styles.css` (un seul fichier, divisé en sections) |
-| Mode hors-ligne | `src/sw-template.js`, complété par `vite.config.ts` |
+| Apparence ; mode hors-ligne | `src/styles.css` ; `src/sw-template.js`, complété par `vite.config.ts` |
 | Tests automatiques | `tests/` (`npm test`), lancés sur chaque pull request et avant chaque publication |
 | Poèmes proposés d'office (lots) | `src/seed.ts`, `src/seed.json`, `src/seed-2.json` ; générés par `scripts/build-seed.ts` et `build-seed-2.ts` (liste et corrections : `seed-2-*.ts`) |
 
