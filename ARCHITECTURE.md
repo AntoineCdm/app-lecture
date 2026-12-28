@@ -27,7 +27,7 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 | Apparence | `src/styles.css` (un seul fichier, divisé en sections) |
 | Mode hors-ligne | `src/sw-template.js`, complété par `vite.config.ts` |
 | Tests automatiques | `tests/` (`npm test`), lancés sur chaque pull request et avant chaque publication |
-| Poèmes d'exemple | `scripts/build-seed.ts`, qui génère `src/seed.json` |
+| Poèmes proposés d'office (lots) | `src/seed.ts`, `src/seed.json`, `src/seed-2.json` ; générés par `scripts/build-seed.ts` et `build-seed-2.ts` (liste et corrections : `seed-2-*.ts`) |
 
 ## Écrans (`src/screens/`)
 
@@ -53,8 +53,8 @@ Présentation et installation : [README.md](README.md). Tâches : [TODO.md](TODO
 
 - Changer les tables ou les index Dexie : passer à un nouveau numéro de `version()` et essayer avec une bibliothèque déjà remplie, pour ne pas perdre les poèmes déjà enregistrés sur le téléphone.
 - `exportBackup` exporte la table `settings`, sauf les clés listées dans `LOCAL_SETTINGS` (`src/db.ts`), qu'une restauration conserve aussi. Y ajouter tout nouveau secret (clé d'API).
+- Nouveaux poèmes d'office : ajouter un lot à la fin de `SEED_BATCHES`, sans modifier les lots publiés. Le réglage `seeded` compte les lots déjà proposés, pour qu'un poème supprimé ne revienne pas.
 - Le cache hors-ligne change de version selon les **noms** de fichiers : remplacer un fichier de `public/` sans le renommer ne suffit pas à le mettre à jour.
-- Safari coupe la synthèse vocale quand l'écran se verrouille ; `speech.ts` garde donc l'écran allumé (Wake Lock).
-- iOS n'autorise le son que pendant un appui : `AudioPlayer.unlock()` doit être appelé avant toute attente.
+- Safari coupe la synthèse vocale quand l'écran se verrouille ; `speech.ts` garde donc l'écran allumé (Wake Lock). iOS n'autorise le son que pendant un appui : `AudioPlayer.unlock()` doit être appelé avant toute attente.
 - `mp3.ts` suppose le format MP3 24 kHz, 48 kbit/s, mono : changer de format dans `azure.ts` impose de l'adapter.
-- Les tests couvrent Wikisource, la sauvegarde, les voix masquées, les playlists et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.
+- Les tests couvrent Wikisource, la sauvegarde, les lots de poèmes, les voix masquées, les playlists et la préparation de l'audio, pas la lecture ni Azure ; `npm run build` vérifie les types de `src/`, le reste se vérifie dans l'appli.

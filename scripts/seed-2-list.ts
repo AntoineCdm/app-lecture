@@ -2,7 +2,7 @@
  * Deuxième lot de « À découvrir » : [poète, premier vers, recueil préféré sur Wikisource].
  * Le premier vers sert à trouver la page et à vérifier que c'est le bon poème ;
  * il n'est jamais recopié dans l'appli.
- * Auteurs du domaine public en France (Apollinaire et Péguy, morts pour la France, le sont aussi).
+ * Auteurs du domaine public en France (Apollinaire, mort pour la France en 1918, l'est aussi).
  */
 export type Wanted = [author: string, firstVerse: string, prefer?: string];
 
@@ -23,7 +23,6 @@ export const WANTED: Wanted[] = [
   ['Baudelaire', 'J’ai longtemps habité sous de vastes portiques', FM],
   ['Nerval', 'Il est un air pour qui je donnerais'],
   ['Desbordes-Valmore', 'J’ai voulu ce matin te rapporter des roses'],
-  ['Du Bellay', 'Heureux qui, comme Ulysse, a fait un beau voyage', 'Les Regrets'],
   ['Baudelaire', 'Homme libre, toujours tu chériras la mer', FM],
   ['Musset', 'J’ai perdu ma force et ma vie'],
   ['Rimbaud', 'A noir, E blanc, I rouge', RP],
@@ -58,7 +57,6 @@ export const WANTED: Wanted[] = [
   ['Baudelaire', 'Mon enfant, ma sœur', FM],
   ['Hugo', 'Elle avait pris ce pli dans son âge enfantin', 'Les Contemplations'],
   ['Heredia', 'Tous deux ils regardaient, de la haute terrasse', 'Les Trophées'],
-  ['Charles d’Orléans', 'Le temps a laissé son manteau'],
   ['Baudelaire', 'Viens, mon beau chat, sur mon cœur amoureux', FM],
   ['Apollinaire', 'Automne malade et adoré', 'Alcools'],
   ['Mallarmé', 'La lune s’attristait'],
@@ -67,19 +65,16 @@ export const WANTED: Wanted[] = [
   ['Baudelaire', 'Les amoureux fervents et les savants austères', FM],
   ['Verlaine', 'De la musique avant toute chose'],
   ['Florian', 'Un pauvre petit grillon'],
-  ['Théophile de Viau', 'Un corbeau devant moi croasse'],
   ['Saint-Amant', 'Assis sur un fagot, une pipe à la main'],
   ['Banville', 'Nous n’irons plus au bois, les lauriers sont coupés'],
   ['Moréas', 'Ne dites pas : la vie est un joyeux festin'],
   ['Régnier', 'Un petit roseau m’a suffi'],
   ['Maeterlinck', 'Et s’il revenait un jour'],
   ['Hugo', 'Mes vers fuiraient, doux et frêles', 'Les Contemplations'],
-  ['Hugo', 'Le soleil s’est couché ce soir dans les nuées', 'Les Feuilles d’automne'],
   ['Marot', 'Plus ne suis ce que j’ai été'],
   ['Jammes', 'Lorsqu’il faudra aller vers vous, ô mon Dieu'],
   ['Desbordes-Valmore', 'N’écris pas. Je suis triste'],
   ['Baudelaire', 'Sous les ifs noirs qui les abritent', FM],
-  ['Ronsard', 'Je vous envoie un bouquet'],
   ['Nerval', 'Elle a passé, la jeune fille'],
   ['Rimbaud', 'Depuis huit jours, j’avais déchiré mes bottines', RP],
   ['Leconte de Lisle', 'Le sable rouge est comme une mer sans limite', 'Poèmes barbares'],
@@ -90,7 +85,6 @@ export const WANTED: Wanted[] = [
   ['Apollinaire', 'À Bacharach il y avait une sorcière blonde', 'Alcools'],
   ['Baudelaire', 'J’ai plus de souvenirs que si j’avais mille ans', FM],
   ['Verlaine', 'Le ciel est, par-dessus le toit', 'Sagesse'],
-  ['Du Bellay', 'France, mère des arts, des armes et des lois', 'Les Regrets'],
   ['Rimbaud', 'Noirs dans la neige et dans la brume', RP],
   ['Gautier', 'Ce n’est pas vous, non, madame, que j’aime'],
   ['Baudelaire', 'Bientôt nous plongerons dans les froides ténèbres', FM],
@@ -106,7 +100,6 @@ export const WANTED: Wanted[] = [
   ['Hugo', 'C’est le moment crépusculaire'],
   ['Samain', 'Mon âme est une infante'],
   ['Apollinaire', 'Mon verre est plein d’un vin trembleur', 'Alcools'],
-  ['Villon', 'Dites-moi où, n’en quel pays'],
   ['Baudelaire', 'Nous aurons des lits pleins d’odeurs légères', FM],
   ['Verlaine', 'Dans le vieux parc solitaire et glacé', 'Fêtes galantes'],
   ['Heredia', 'Le choc avait été très rude', 'Les Trophées'],
@@ -115,17 +108,13 @@ export const WANTED: Wanted[] = [
   ['Cros', 'J’ai trois fenêtres à ma chambre'],
   ['Desbordes-Valmore', 'Vous aviez mon cœur'],
   ['Baudelaire', 'Lorsque tu dormiras, ma belle ténébreuse', FM],
-  ['Péguy', 'Heureux ceux qui sont morts pour la terre charnelle'],
   ['La Fontaine', 'Le Chêne un jour dit au Roseau', 'Fables'],
   ['Ronsard', 'Comme on voit sur la branche au mois de may la rose'],
   ['Baudelaire', 'Andromaque, je pense à vous', FM],
-  ['Toulet', 'Dans Arle, où sont les Aliscans', 'Les Contrerimes'],
   ['Lamartine', 'Salut ! bois couronnés d’un reste de verdure'],
-  ['Hugo', 'Jeanne était au pain sec dans le cabinet noir'],
   ['Valéry', 'Ce toit tranquille, où marchent des colombes', 'Charmes'],
   ['Baudelaire', 'Ange plein de gaieté, connaissez-vous l’angoisse', FM],
   ['Leconte de Lisle', 'Sous les noirs acajous, les lianes en fleur', 'Poèmes barbares'],
-  ['Du Bellay', 'À vous, troupe légère', 'Divers jeux rustiques'],
   ['Verlaine', 'Je suis venu, calme orphelin', 'Sagesse'],
   ['Gautier', 'Tandis qu’à leurs œuvres perverses', 'Émaux et Camées'],
   ['Malherbe', 'Ta douleur, du Périer, sera donc éternelle'],

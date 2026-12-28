@@ -11,6 +11,8 @@ const TITLES: Record<string, string> = {
   'Ta douleur': 'Consolation à M. du Périer (extrait)',
   'Marquise': 'Stances à Marquise',
   'Viens, mon beau chat': 'Le Chat',
+  'Ne dites pas': 'Ne dites pas : la vie est un joyeux festin',
+  'Un petit roseau': 'Un petit roseau m’a suffi',
   'Mon âme a son secret': 'Mon âme a son secret (Sonnet d’Arvers)',
 };
 
@@ -28,9 +30,16 @@ const STANZAS: Record<string, number[]> = {
   'Le chêne un jour': [32],
   'Comme on voit': [4, 4, 3, 3],
   'Ce toit tranquille': [6],
+  'Murs, ville': [8],
+  'La cigale, ayant': [22],
+  'La chair est triste': [16],
+  'On n’est pas sérieux': [4],
 };
 
 const FIXES: [verse: string, from: string, to: string][] = [
+  ['Murs, ville', 'Djinns qui passe.\n', 'Djinns qui passe,\n'],
+  ['Un pauvre petit grillon', 'l’herbe fleurie.\n', 'l’herbe fleurie,\n'],
+  ['Nous n’irons plus', 'du ciel trempés,\n', 'du ciel trempés.\n'],
   ['Au-dessus des étangs', 'Par de la le soleil, par de la les éthers', 'Par delà le soleil, par delà les éthers'],
   ['Au-dessus des étangs', 'Par de la les confins', 'Par delà les confins'],
   ['Au-dessus des étangs', 'miasmes morbides\n', 'miasmes morbides ;\n'],
@@ -64,7 +73,7 @@ export function correct(poem: ImportedPoem): ImportedPoem {
     .split('\n')
     .map((l) => l.replace(/[ \u00a0]+\d+$/, ''))
     // Astérisques, lignes de points, numéros de partie et dates ne se lisent pas.
-    .filter((l) => !l.trim() || (/\p{L}/u.test(l) && !/^[IVX]+\.?$/.test(l.trim())));
+    .filter((l) => !l.trim() || (/\p{L}/u.test(l) && !/^[IVX]+\.?$|^(\d+ )?\p{L}+ 1\d{3}\.$/u.test(l.trim())));
   // Lettrine : « LA Cigale », « J’Ai voulu ».
   lines[0] = lines[0]
     .replace(/^(\p{Lu})(\p{Lu}+)(?=[ ,])/u, (_, a: string, b: string) => a + b.toLowerCase())

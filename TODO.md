@@ -47,6 +47,7 @@ Fournisseur retenu : **Azure Speech**.
 
 ## Fait
 
+- [x] 109 poèmes ajoutés à « À découvrir » (25 Baudelaire, 11 Rimbaud, 37 autres poètes), textes Wikisource relus.
 - [x] Première version de la PWA : lecture, bibliothèque par poète, catalogue, je garde / je vire, notes, import Wikisource.
 - [x] Publication automatique sur GitHub Pages : https://antoinecdm.github.io/app-lecture/
 - [x] Liste brute des voix détectées dans Réglages, pour le diagnostic.
