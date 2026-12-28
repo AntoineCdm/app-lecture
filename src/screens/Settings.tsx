@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { audioCacheBytes, checkAccess } from '../azure';
 import {
   AZURE_FREE_CHARS,
-  addPoem,
   db,
   deleteAzureConfig,
   exportBackup,
@@ -22,7 +21,7 @@ import { startAudioTest, stopAudioTest, useAudioTest } from '../audioTest';
 import { VoiceEditor } from '../components/VoiceEditor';
 import { azureVoiceName } from '../ssml';
 import { ShownVoices } from './ShownVoices';
-import seed from '../seed.json';
+import { addMissingPoems, SEED_BATCHES } from '../seed';
 
 const PAGES: Record<SettingsPage, { title: string; icon: string; view: () => JSX.Element }> = {
   voix: { title: 'Voix par défaut', icon: 'voice', view: DefaultVoice },
@@ -303,12 +302,7 @@ function LibraryBackup() {
   };
 
   const reseed = async () => {
-    let added = 0;
-    for (const p of seed) {
-      if (await db.poems.where('sourceUrl').equals(p.sourceUrl).count()) continue;
-      await addPoem({ title: p.title, poet: p.author, collection: p.collection, year: p.year, text: p.text, status: 'inbox', sourceUrl: p.sourceUrl });
-      added++;
-    }
+    const added = await addMissingPoems(SEED_BATCHES.flat());
     toast(added ? `${added} poèmes d’exemple ajoutés à « À découvrir »` : 'Les poèmes d’exemple sont déjà là');
   };
 

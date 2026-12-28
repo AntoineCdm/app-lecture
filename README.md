@@ -26,6 +26,7 @@ npm run dev       # serveur local, accessible depuis le téléphone sur le même
 npm run build     # version de production dans dist/
 npm test          # tests automatiques (analyse Wikisource, sauvegarde, playlists…)
 npm run seed      # régénère src/seed.json (poèmes d'exemple) depuis Wikisource
+npm run seed2     # complète src/seed-2.json (109 poèmes à découvrir) depuis Wikisource
 ```
 
 Il faut Node 18 ou plus récent. Sur ce PC, le `node` par défaut est en version 14 : lancer les commandes avec
