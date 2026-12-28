@@ -3,169 +3,118 @@
 > esbuild scripts/build-seed-2.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/build-seed-2.mjs && node --dns-result-order=ipv4first node_modules/.tmp/build-seed-2.mjs
 
 
-  node_modules/.tmp/build-seed-2.mjs  817.1kb
+  node_modules/.tmp/build-seed-2.mjs  822.2kb
 
-⚡ Done in 41ms
-✓ Charles Baudelaire | La Fontaine de sang | Les Fleurs du mal (1868) | 14 vers
-✓ Arthur Rimbaud | Ma Bohême | Poésies complètes (1895) | 14 vers
-✓ Guillaume Apollinaire | Le Pont Mirabeau | Alcools (1920) | 24 vers
-✓ Charles Baudelaire | L’Ennemi | Les Fleurs du mal (1868) | 14 vers
-  … 429, attente de 20 s
-✓ Paul Verlaine | « Il pleure dans mon cœur » | Romances sans paroles (1902) | 16 vers
-  … 429, attente de 42 s
-✗ Hugo — Murs, ville, et port
-    pages vues : Les Orientales/Les Djinns ; Petit Traité de versification française (Grammont)/Partie II/Chapitre V ; Les Orientales/Grenade ; La Légende des siècles/La Conscience ; En voyage, tome II (Hugo, éd. 1910)/Voyages et excursions/1865 ; En voyage, tome II (Hugo, éd. 1910)/Alpes et Pyrénées/B/9 ; En voyage, tome II (Hugo, éd. 1910)/Alpes et Pyrénées/C/14
-  … 429, attente de 42 s
-✗ Labé — Je vis, je meurs
-    pages vues : Élégies et Sonnets/Ie vis, ie meurs : ie me brule et me noye… ; Chefs-d’œuvre poétiques des dames françaises/Louise Labé ; Anthologie féminine/Louise Labbé ; Anciens poètes français/Louise Labe ; Les Muses françaises/Louise Labbé ; Le Livre des sonnets/Je vis, ie meurs : ie me brûle & me noye ; Élégies et Sonnets/Tout aussi tot que ie commence à prendre… ; Élégies et Sonnets/On voit mourir toute chose animee… ; Élégies et Sonnets ; Le Livre des sonnets/Tant que mes yeus pourront larmes espandre
-✓ Charles Baudelaire | Élévation | Les Fleurs du mal (1868) | 20 vers
-✓ Jean de La Fontaine | La Cigale et la Fourmi | Fables choisies, mises en vers (1678) | 22 vers
-✓ Arthur Rimbaud | Sensation | Poésies complètes (1895) | 8 vers
+⚡ Done in 59ms
+✓ Victor Hugo | Les Djinns | Les Orientales (1912) | 121 vers
+✓ Jean de La Fontaine | La Cigale et la Fourmi | Fables (1874) | 22 vers
+✓ Stéphane Mallarmé | Brise marine | Poésies (1914) | 16 vers
+  écarté : Les Regrets (du Bellay) | Joachim du Bellay | Quem, Lector, tibi nunc damus libellum. / Hic fellisque simul, simulque mellis, / Permixtumque
+  écarté : Le Livre des sonnets/Heureux qui, comme Ulysse, a fait un beau voyage | Charles Asselineau | Heureux qui, comme Vlyſſe, a fait un beau uoyage, / Ou comme ceſtuy là qui conquit la toiſon
   … 429, attente de 43 s
-✓ Stéphane Mallarmé | Brise marine (Stéphane Mallarmé) | Les poésies de Stéphane Mallarmé (1887) | 16 vers
-✓ Charles Baudelaire | La Vie antérieure | Les Fleurs du mal (1868) | 14 vers
-✓ Gérard de Nerval | Fantaisie (Nerval) | Petits châteaux de Bohême (1853) | 16 vers
-✓ Marceline Desbordes-Valmore | 04 | XII Élégies (1925) | 9 vers
-  … 429, attente de 42 s
-✓ Joachim du Bellay | J. du Bellay | Les Poètes du terroir (1909) | 115 vers
-✓ Charles Baudelaire | L’Homme et la mer | Les Fleurs du mal (1868) | 16 vers
-✓ Alfred de Musset | Tristesse | Poésies nouvelles (1836-1852) (1857) | 15 vers
-✓ Arthur Rimbaud | Voyelles | Poésies complètes (1895) | 14 vers
-  … 429, attente de 43 s
-✓ Émile Nelligan | Soir d’hiver | Émile Nelligan et son œuvre (1903) | 20 vers
-✓ Charles Baudelaire | La Beauté | Les Fleurs du mal (1868) | 14 vers
-✓ Leconte de Lisle | Midi | Poèmes antiques (1886) | 32 vers
-✓ François Villon | Ballade des pendus | Œuvres complètes de François Villon (1876) | 35 vers
-  … 429, attente de 42 s
-✓ Paul Verlaine | Green | Romances sans paroles (1902) | 12 vers
-✓ Charles Baudelaire | Parfum exotique | Les Fleurs du mal (1868) | 14 vers
-✓ Charles Cros | Le Hareng saur | Le Coffret de santal (1879) | 21 vers
-✓ Victor Hugo | Oceano nox | Les Rayons et les Ombres (1909) | 48 vers
-✓ Arthur Rimbaud | Le Bateau ivre | Poésies complètes (1895) | 100 vers
-  … 429, attente de 43 s
-✓ Guillaume Apollinaire | Les Colchiques | Alcools (1920) | 15 vers
-✓ Charles Baudelaire | La Chevelure | Les Fleurs du mal (1868) | 35 vers
-✓ Pierre de Ronsard | Quand vous serez bien vieille | Le second livre des Sonnets pour Hélène (1921) | 14 vers
-✓ Jules Laforgue | Complainte de la Lune en province | Poésies complètes (1894) | 30 vers
-✓ Théophile Gautier | L’Art | Émaux et Camées (1890) | 56 vers
-  … 429, attente de 42 s
-✓ Charles Baudelaire | Une charogne | Les Fleurs du mal (1868) | 48 vers
-✓ Alfred de Vigny | La Mort du loup | Les Destinées (recueil) (1864) | 90 vers
-✓ Émile Verhaeren | Le Vent (Verhaeren) | Poèmes (IIIe série) () | 63 vers
-  … 429, attente de 43 s
-✗ Rimbaud — Sur l’onde calme et noire où dorment les étoiles
-    pages vues : Poésies (Rimbaud)/éd. Vanier, 1895/Ophélie ; Ophélie ; Reliquaire, poésies/Ophélie ; Œuvres (Rimbaud)/Poésies/Ophélie ; Anthologie des poètes français contemporains/Tome premier ; Anthologie des poètes français contemporains/Tome troisième ; Où nous en sommes ; Anthologie des poètes français contemporains/Tome deuxième ; L’Hiver en méditation
-✓ Anna de Noailles | L’Empreinte | Le Cœur innombrable (1901) | 20 vers
+  écarté : Les Poètes du terroir T I/J. du Bellay | Joachim du Bellay | Heureux qui, comme Ulysse, a fait un beau voyage. / Ou comme cestuy-là qui conquit la toison
+  écarté : Anciens poètes français/Joachim du Bellay | Sainte-Beuve | Tu me croiras, Ronsard, bien que tu sois plus sage, / Et quelque peu encor, ce crois-je, plu
+  écarté : Le Poème sans nom/084 | Georges Docquois | Nous étions des amants d’identique lignage / Et formions, comme on dit, un couple bien coupl
+  écarté : Un Centenaire oublié - Joachim du Bellay | Pierre de Nolhac | Je pleurais Du Bellay qui était de mon âge. / De mon art, de mes mœurs et de mon parentage, / 
+  écarté : Du Bellay - Œuvres complètes, édition Séché, tome 1 | Joachim du Bellay | Ἰωάννης Αὺρατὸς (Jean Dorat) / Εἰς ϰελτιϰῆς γώσσης Ἀπολογίαν. /  / Εἰς οἰωνὸς ἄριστος ὰμύνεσθαι 
+  écarté : La Pléiade française/03 | F. Brunetière | Adieu, ma Lyre, adieu les sons / De tes inutiles chansons, / …………………………… / J’ai trop à ces jeux 
+  écarté : L’art dans l’Afrique australe/14 | Frédéric Christol | l va y avoir vingt-six ans que nous sommes arrivés dans le pays des Bassouto, dans peu de 
+✗ Du Bellay — Heureux qui, comme Ulysse, a fait un beau voyage
+    pages vues : Les Regrets (du Bellay) ; Le Livre des sonnets/Heureux qui, comme Ulysse, a fait un beau voyage ; Les Poètes du terroir T I/J. du Bellay ; Les Chefs-d’œuvre lyriques de Ronsard et de son école ; Anciens poètes français/Joachim du Bellay ; Le Poème sans nom/084 ; Un Centenaire oublié - Joachim du Bellay ; Du Bellay - Œuvres complètes, édition Séché, tome 1 ; La Pléiade française/03 ; L’art dans l’Afrique australe/14
   … 429, attente de 41 s
-✓ Charles Baudelaire | Le Balcon | Les Fleurs du mal (1868) | 30 vers
-✓ Tristan Corbière | Le Crapaud (Corbière) | Les Amours jaunes (1873) | 15 vers
-✓ Alphonse de Lamartine | L’Isolement | Méditations poétiques (1820) | 52 vers
-✓ Paul Verlaine | Clair de lune | Fêtes galantes (1902) | 12 vers
+✓ Arthur Rimbaud | Ophélie | Poésies complètes (1895) | 36 vers
+✓ Arthur Rimbaud | Roman | Poésies complètes (1895) | 32 vers
+  écarté : Les Enfantines du bon pays de France/Le temps a laissé son manteau | Philippe Kuhff | Le temps a laissé son manteau / De vent, de froidure, et de pluye, / Et s’est vestu de brodery
+  écarté : Revue Musicale de Lyon 1904-05-04/Lieder français | Henry Fellot | Le temps a laissé son manteau / De vent, de froidure et de pluie…
+  écarté : Statue de Marguerite de Valois à Angoulême, œuvre de M. Badiou de Latronchère | Isidore HEDDE | Le temps a laissé son manteau / De vent, de froideur, de pluie ; / Il s’est vêtu de broderie, / 
   … 429, attente de 42 s
-✓ Charles Baudelaire | Harmonie du soir | Les Fleurs du mal (1868) | 16 vers
-✓ Jean de La Fontaine | Le Corbeau et le Renard | Fables (1897) | 18 vers
-✓ Sully Prudhomme | Le Vase brisé | Œuvres de Sully Prudhomme (1900) | 20 vers
-  … 429, attente de 43 s
-✗ Rimbaud — On n’est pas sérieux, quand on a dix-sept ans
-    pages vues : Poésies (Rimbaud)/éd. Vanier, 1895/Roman ; Poésies (Rimbaud)/éd. Vanier, 1895/Préface de Paul Verlaine ; Œuvres (Rimbaud)/Poésies/Roman ; Œuvres posthumes (Verlaine)/Préface aux poésies complètes ; Œuvres posthumes (Verlaine)/Texte entier/Volume 2 ; Trois Lettres inédites (Rimbaud) (NRF 8) ; Jean-Arthur Rimbaud (Berrichon)/Appendice ; Rimbaud, l’artiste et l’être moral/2 ; Le Double Rimbaud ; Jean-Arthur Rimbaud (Berrichon)/Première partie
-  … 429, attente de 42 s
-✓ Paul Valéry | Les Pas |  (1933) | 16 vers
-✓ Charles Baudelaire | L’Invitation au voyage | Les Fleurs du mal (1868) | 42 vers
-✓ Victor Hugo | « Elle avait pris ce pli dans son âge enfantin » | Les Contemplations (1911) | 26 vers
-✓ José-Maria de Heredia | Antoine et Cléopâtre | Les Trophées (1893) | 14 vers
-  … 429, attente de 42 s
+  écarté : Le temps a laissié son manteau | Charles d’Orléans | Le temps a laissié son manteau / De vent, de froidure et de pluye, / Et s’est vestu de brouder
+  écarté : Essais et Notices - Charles d’Orléans | Raymond de Vogüé | Le temps a laissie son manteau / De vent, de froidure et de pluye. /  / Pource que véoir ne vous
+  écarté : Nouvelle Biographie générale/ORLÉANS Charles, duc d’ | Jean-Chrétien-Ferdinand Hœfer | Le temps a laissié son manteau / De vent, de froidure et de pluie, / Et s’est vêtu de broderie
+  écarté : Catherine de Médicis présente à Charles IX son royaume/15 | Pierre Champion | Chante du siècle d’or les divines douceurs, / Lyon, très généreux, chante l’heur des Gauloys
 ✗ Charles d’Orléans — Le temps a laissé son manteau
     pages vues : Les Enfantines du bon pays de France/Le temps a laissé son manteau ; Œuvres complètes (Rimbaud)/Charles d’Orléans à Louis XI ; Œuvres (Rimbaud)/Premières proses/Charles d’Orléans à Louis XI ; Revue Musicale de Lyon 1904-05-04/Lieder français ; Statue de Marguerite de Valois à Angoulême, œuvre de M. Badiou de Latronchère ; Le temps a laissié son manteau ; Essais et Notices - Charles d’Orléans ; Nouvelle Biographie générale/ORLÉANS Charles, duc d’ ; Catherine de Médicis présente à Charles IX son royaume/15 ; Les États d’Orléans/01
+✓ Jean-Pierre Claris de Florian | Le Grillon | Œuvres de Florian (1913) | 29 vers
+  écarté : Œuvres poétiques (Théophile de Viau)/Première partie/XLIX. Ode | Théophile de Viau | Un corbeau devant moy croasse, / Une ombre offusque mes regards ; / Deux belettes et deux rena
   … 429, attente de 42 s
-✓ Charles Baudelaire | Le Chat (« Viens, mon beau chat, sur mon cœur amoureux ») | Les Fleurs du mal (1868) | 14 vers
-✓ Guillaume Apollinaire | Automne Malade | Alcools (1920) | 23 vers
-✓ Stéphane Mallarmé | Apparition | Poésies (1914) | 16 vers
-✓ Arthur Rimbaud | Le Buffet | Poésies complètes (1895) | 14 vers
-✓ André Chénier | Élégie, XX | Élégies (1819) | 30 vers
-  … 429, attente de 43 s
-✓ Charles Baudelaire | Les Chats | Les Fleurs du mal (1868) | 14 vers
-✓ Paul Verlaine | Art poétique | Jadis et naguère (1902) | 36 vers
-✓ Francis Jammes | Prière pour aller au Paradis avec les ânes | Le Deuil des primevères (1920) | 33 vers
-✓ Marceline Desbordes-Valmore | 11 | XII Élégies (1925) | 20 vers
+  écarté : Théophile de Viau (Émile Faguet) | Émile Faguet | Ainsi mes ennemis contre moi furieux / M’ont rendu sans sujet le sort injurieux / Et si loin é
+  écarté : Œuvres complètes de Theophile (Jannet)/Un corbeau devant moy croasse | Théophile de Viau | Un corbeau devant moy croasse, / Une ombre offusque mes regards ; / Deux belettes et deux rena
+  écarté : Œuvres complètes de Theophile (Jannet)/Si j’estois dans un bois poursuivi d’un lion | Théophile de Viau | Si j’estois dans un bois poursuivy d’un lion, / Si j’estois à la mer au fort de la tempeste,
+  écarté : Œuvres complètes de Theophile (Jannet)/Dis-moy, Thirsis, sans vanité | Théophile de Viau | Dis-moy, Thirsis, sans vanité, / Remarques-tu que la beauté / Qui tient ton esprit et ta vie / A
+✗ Théophile de Viau — Un corbeau devant moi croasse
+    pages vues : Œuvres poétiques (Théophile de Viau)/Première partie/XLIX. Ode ; Théophile de Viau (Émile Faguet) ; Œuvres complètes de Theophile (Jannet)/Un corbeau devant moy croasse ; Œuvres complètes de Theophile (Jannet)/Si j’estois dans un bois poursuivi d’un lion ; Œuvres complètes de Theophile (Jannet)/Dis-moy, Thirsis, sans vanité ; Œuvres complètes de Théophile
+✓ Saint-Amant | Assis sur un fagot, une pipe à la main | Œuvres complètes de Saint-Amant (1855) | 14 vers
+✓ Théodore de Banville | « Nous n’irons plus au bois » | Les Stalactites (1889) | 11 vers
   … 429, attente de 42 s
-✓ Charles Baudelaire | Les Hiboux | Les Fleurs du mal (1868) | 14 vers
+✓ Jean Moréas | 11 | Les Stances (1905) | 8 vers
+✓ Henri de Régnier | Odelette I | Les Jeux rustiques et divins (1897) | 26 vers
+✓ Maurice Maeterlinck | « Et s’il revenait un jour » | Quinze Chansons (1912) | 20 vers
+✓ Victor Hugo | « Mes vers fuiraient, doux et frêles » | Les Contemplations (1911) | 12 vers
+  écarté : Les Feuilles d’automne/Soleils couchants | Victor Hugo | J’aime les soirs sereins et beaux, j’aime les soirs, / Soit qu’ils dorent le front des antiq
+  … 429, attente de 42 s
+  écarté : Anthologie des poètes français du XIXème siècle/Victor Hugo | Victor Hugo | C’était l’instant funèbre où la nuit est si sombre, / Qu’on tremble à chaque pas de réveille
+  écarté : Histoire du Parnasse/Leconte de Lisle chef du Parnasse | Maurice Souriau | Tes beaux yeux sont un double éclair, / Et sur la pourpre de ta joue / Les tresses que ta main
+  écarté : Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo | Charles Péguy | On se forge, /  / On s’égorge, / Par saint George ! /  / Par le roi ! /  / Le singe avec le léopard / Gagn
+  écarté : Poètes et romanciers modernes de la France/Victor Hugo (Sainte-Beuve) | Sainte-Beuve | Ce siècle avait deux ans ! Rome remplaçait Sparte ; / Déjà Napoléon perçait sous Bonaparte, / 
+✗ Hugo — Le soleil s’est couché ce soir dans les nuées
+    pages vues : Les Feuilles d’automne/Soleils couchants ; Anthologie des poètes français du XIXème siècle/Victor Hugo ; Histoire du Parnasse/Leconte de Lisle chef du Parnasse ; Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo ; Les Misérables (1908)/Tome 2/Livre 1/12 ; Les Misérables/Tome 2/Livre 1/12 ; Poètes et romanciers modernes de la France/Victor Hugo (Sainte-Beuve) ; En voyage, tome II (Hugo, éd. 1910)/France et Belgique/B/11 ; En voyage, tome II (Hugo, éd. 1910)/France et Belgique/B/10
+  … 429, attente de 41 s
+✓ Clément Marot | Plus ne suis ce que j’ai été | La Chanson française du XVe au XXe siècle (1910) | 8 vers
+  écarté : L’Arc d’Ulysse/À une belle Muse qui de Rome m’envoie une branche de laurier | Charles-Théophile Féret | Elle cueille à pleines mains / Tant de lauriers qu’elle en donne ! / Elle a pris aux champs ro
+  écarté : Les Noces de Médéric | Théodore de Banville | Mes souliers sont rouges, / Ma mie, ma mignonne ; / Mes souliers sont rouges, / Adieu mes amours
+  écarté : La Fille d’alliance de Montaigne - Essai | Mario Schiff et Marie de Gournay | L’histoire escrit qu’un grand Milord anglois, / Fut condamné par les severes loix : / Parce qu
+  écarté : Quelques poètes/06 | Louis Arnould | Dedans mon parterre / qui contient seulement deux fois dix pas de terre / (en longueur et larg
+  écarté : Le Poète et l’Inspiration | Francis Jammes | La nuit paisible, / La musique silencieuse, / La solitude harmonieuse, / Le souper qui charme et
 ✗ Ronsard — Je vous envoie un bouquet
     pages vues : Les Chefs-d’œuvre lyriques de Ronsard et de son école ; L’Arc d’Ulysse/À une belle Muse qui de Rome m’envoie une branche de laurier ; Les Noces de Médéric ; La Fille d’alliance de Montaigne - Essai ; Quelques poètes/06 ; Le Poète et l’Inspiration
-  … 429, attente de 43 s
-✓ Gérard de Nerval | Une allée au Luxembourg | Choix de poésies (1907) | 12 vers
-✓ Arthur Rimbaud | Au Cabaret-Vert, cinq heures du soir | Poésies complètes (1895) | 14 vers
-✓ Leconte de Lisle | Les Éléphants | Poèmes barbares (1900) | 44 vers
-✓ Charles Baudelaire | Spleen (« Quand le ciel bas et lourd pèse comme un couvercle ») | Les Fleurs du mal (1868) | 20 vers
-✓ Victor Hugo | Booz endormi | La Légende des siècles (1859) | 91 vers
-  … 429, attente de 42 s
-✓ Émile Nelligan | Le Vaisseau d’Or | Émile Nelligan et son œuvre (1903) | 14 vers
-✓ Félix Arvers | Sonnet imité de l’italien | Poésies de Félix Arvers (1900) | 14 vers
-✓ Guillaume Apollinaire | La Loreley | Alcools (1920) | 38 vers
-✓ Charles Baudelaire | Spleen (« J’ai plus de souvenirs que si j’avais mille ans ») | Les Fleurs du mal (1868) | 24 vers
-  … 429, attente de 43 s
-✓ Paul Verlaine | « Le ciel est, par-dessus le toit » | Sagesse (1902) | 16 vers
-  … 429, attente de 42 s
+  … 429, attente de 41 s
+  écarté : La Pléiade française/03 | F. Brunetière | Adieu, ma Lyre, adieu les sons / De tes inutiles chansons, / …………………………… / J’ai trop à ces jeux 
+  écarté : Un Centenaire oublié - Joachim du Bellay | Pierre de Nolhac | Je pleurais Du Bellay qui était de mon âge. / De mon art, de mes mœurs et de mon parentage, / 
+  écarté : Revue littéraire - Les débuts de Venise dans notre littérature | André Beaunier | Vogue, garçon, ô vaillant barquerolle, / Étends tes bras, voûte-toi, tire bien, / Fais moi vol
+  écarté : M. André Hallays | Camille Bellaigue | France, mère des arts, des armes et des lois, / Tu m’as nourri longtemps du lait de ta mamel
+  écarté : Les Regrets (du Bellay) | Joachim du Bellay | Quem, Lector, tibi nunc damus libellum. / Hic fellisque simul, simulque mellis, / Permixtumque
+  écarté : Du Bellay - Œuvres complètes, édition Séché, tome 1 | Joachim du Bellay | Ἰωάννης Αὺρατὸς (Jean Dorat) / Εἰς ϰελτιϰῆς γώσσης Ἀπολογίαν. /  / Εἰς οἰωνὸς ἄριστος ὰμύνεσθαι 
+  … 429, attente de 41 s
+  écarté : Rabelais (Anatole France)/Suite de la vie de Rabelais - 1 | Anatole France | L’innocente victime, au terrestre séjour, / N’a vu que le printemps qui lui donna le jour. / R
+  écarté : La Pléiade française/01 | Ferdinand Brunetière | Cesse, le Mans, cesse de prendre gloire / En les Grébans, ces deux divins esprits…
 ✗ Du Bellay — France, mère des arts, des armes et des lois
     pages vues : La Pléiade française/03 ; Un Centenaire oublié - Joachim du Bellay ; Revue littéraire - Les débuts de Venise dans notre littérature ; M. André Hallays ; L’Enracinement/Partie 3 ; Les Regrets (du Bellay) ; Du Bellay - Œuvres complètes, édition Séché, tome 1 ; Rabelais (Anatole France)/Suite de la vie de Rabelais - 1 ; Œuvres complètes de Joachim du Bellay - Tome 1 ; La Pléiade française/01
-✓ Arthur Rimbaud | Les Effarés | Poésies complètes (1895) | 36 vers
-✓ Théophile Gautier | Chinoiserie | Poésies diverses, 1833-1838 (1890) | 16 vers
-  … 429, attente de 42 s
-✓ Charles Baudelaire | Chant d’automne | Les Fleurs du mal (1868) | 28 vers
-✓ Pierre Corneille | Stances (Corneille, II) | Poésies diverses (1862) | 32 vers
-✓ Jules Laforgue | L’hiver qui vient | Poésies complètes (1894) | 84 vers
-✓ Jean de La Fontaine | Le Loup et l’Agneau | Fables (1874) | 29 vers
-  … 429, attente de 42 s
-✓ Charles Baudelaire | À une passante | Les Fleurs du mal (1868) | 14 vers
-✓ Renée Vivien | Ta forme est un éclair | Études et Préludes (1901) | 12 vers
-✓ Alfred de Musset | Ballade à la Lune | Premières Poésies (1863) | 136 vers
-✓ Stéphane Mallarmé | « Le vierge, le vivace et le bel aujourd’hui » | Poésies (1914) | 14 vers
-  … 429, attente de 43 s
-✓ Arthur Rimbaud | Éternité | Reliquaire, poésies (1891) | 24 vers
-✓ Charles Baudelaire | Recueillement | Les Fleurs du mal (1868) | 14 vers
-✓ Victor Hugo | Saison des semailles. Le soir | Les Chansons des rues et des bois (1933) | 20 vers
-✓ Albert Samain | Mon âme est une infante | Au jardin de l’infante (1921) | 45 vers
-✓ Guillaume Apollinaire | Nuit rhénane | Alcools (1920) | 13 vers
-  … 429, attente de 43 s
+  écarté : François Villon (M. Schwob) | Anonyme | Je plaings le temps de ma jeunesse, / Ouquel j’ay plus qu’autre gallé. . . / .................
+  écarté : Les Grotesques/François Villon | Théophile Gautier | Villon sut le premier, dans ces siècles grossiers, / Débrouiller l’art confus de nos vieux r
+  écarté : François Villon (Gaston Paris)/La vie | Gaston Paris | Peu m’a d’une petite miche / Et de froide eau, tout un esté ; / Large ou estroit, mout me fut 
+  écarté : François Villon (Gaston Paris)/L’œuvre | Gaston Paris | ... es villes et es citez / Farces, jeux et moralitez, / Mais ou sont les neiges d’antan ? /  / Bl
 ✗ Villon — Dites-moi où, n’en quel pays
     pages vues : François Villon (M. Schwob) ; Les Grotesques/François Villon ; François Villon (Gaston Paris)/La vie ; François Villon (Gaston Paris)/L’œuvre ; Le Littré de la Grand’Côte/3e éd., 1903/À n’un
-✓ Charles Baudelaire | La Mort des amants | Les Fleurs du mal (1868) | 14 vers
-  … 429, attente de 42 s
-✓ Paul Verlaine | Colloque sentimental | Fêtes galantes (1891) | 16 vers
-✓ José-Maria de Heredia | Soir de Bataille | Les Trophées (1893) | 14 vers
-  … 429, attente de 42 s
-✗ Labé — Baise m’encor, rebaise-moi et baise
-    pages vues : Élégies et Sonnets/Baise m’encor, rebaise moy et baise… ; Les Muses françaises/Louise Labbé ; Le Livre des sonnets/Baise m’encor, rebaise moy & baise ; Baise m’encor, rebaise moy et baise… ; Élégies et Sonnets/Ie fuis la vile, et temples et tous lieus… ; Élégies et Sonnets/Diane estant en l’espesseur d’un bois… ; Élégies et Sonnets
-✓ Charles Baudelaire | L’Horloge | Les Fleurs du mal (1868) | 24 vers
-✓ Alfred de Vigny | Le Cor | Poèmes antiques et modernes (1914) | 92 vers
-  … 429, attente de 43 s
-✓ Arthur Rimbaud | Vénus anadyomène | Poésies complètes (1895) | 14 vers
-✓ Charles Cros | Hiéroglyphe | Le Collier de griffes (1908) | 12 vers
-✓ Marceline Desbordes-Valmore | Qu’en avez-vous fait ? | Pauvres fleurs (1839) | 40 vers
-✓ Charles Baudelaire | Remords posthume | Les Fleurs du mal (1868) | 14 vers
-  … 429, attente de 42 s
+  … 429, attente de 41 s
+  écarté : Ève (Péguy) | Charles Péguy | Ô mère ensevelie hors du premier jardin, / Vous n’avez plus connu ce climat de la grâce, / Et 
+  écarté : La Guerre vue d’une ambulance/03 | Auteur :Félix Klein | Heureux ceux qui sont morts pour la terre charnelle, / Mais pourvu que ce fût dans une juste
+  écarté : Œuvres complètes de Charles Péguy/Tome 2/Introduction | Maurice Barrès | Ô revers ! Ô leçon ! Quand l’enfant de cet homme / Eut reçu pour hochet la couronne de Rome / 
+  écarté : Le Porche du mystère de la deuxième vertu | Charles Péguy | La foi que j’aime le mieux, dit Dieu, c’est l’espérance. /  / La foi, ça ne m’étonne pas. / Ça n
+  écarté : Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo | Charles Péguy | On se forge, /  / On s’égorge, / Par saint George ! /  / Par le roi ! /  / Le singe avec le léopard / Gagn
+  écarté : Œuvres complètes de Charles Péguy/Tome 5/Le mystère de la charité de Jeanne d'Arc | Charles Péguy | Les Anglais n’auront pas / La tour de Saint-Nique Nique / Les Anglais n’auront pas / La Tour de 
+  écarté : Œuvres complètes de Charles Péguy/Tome 1/Toujours de la grippe | Charles Péguy | Sur la terre d’exil pourquoi resté-je encore ? / Il n’est rien de commun entre la terre et m
 ✗ Péguy — Heureux ceux qui sont morts pour la terre charnelle
     pages vues : Anthologies anglo-saxonnes de poésie française ; Ève (Péguy) ; La Guerre vue d’une ambulance/03 ; Œuvres complètes de Charles Péguy/Tome 2/Introduction ; Le Porche du mystère de la deuxième vertu ; Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo ; Œuvres complètes de Charles Péguy/Tome 5/Le mystère de la charité de Jeanne d'Arc ; Œuvres complètes de Charles Péguy/Tome 1/Toujours de la grippe
-✓ Jean de La Fontaine | Le Chêne et le Roseau | Fables (1874) | 32 vers
-  … 429, attente de 42 s
-✓ Pierre de Ronsard | Comme on voit sur la branche au mois de May la rose |  (1923) | 14 vers
-✓ Charles Baudelaire | Le Cygne | Les Fleurs du mal (1868) | 52 vers
+  … 429, attente de 41 s
 ✗ Toulet — Dans Arle, où sont les Aliscans
     pages vues : 
-✓ Alphonse de Lamartine | L’Automne | Méditations poétiques (1820) | 32 vers
-  … 429, attente de 42 s
+  écarté : Manuel de la parole/15/08 | Adjutor Rivard | Jeanne était au pain sec dans le cabinet noir / Pour un crime quelconque, et, manquant au de
+  écarté : Grand âge et bas âge mêlés | Victor Hugo | Mon âme est faite ainsi que jamais ni l’idée, / Ni l’homme, quels qu’ils soient, ne l’ont in
+  écarté : Victor Hugo - Carnets et dessins inédits | Louis Barthou | Et je vis au-dessus de ma tête un point noir, / Et ce point noir semblait une mouche dans l’
+  écarté : Les Misérables/Tome 5/Livre 5/06 | Victor Hugo | Triton trottait devant, et tirait de sa conque / Des sons si ravissants qu’il ravissait quic
+  écarté : Correspondance de Victor Hugo/1825 | Victor Hugo | Souvent femme varie, / Bien fol est qui s’y fie !
+  … 429, attente de 41 s
 ✗ Hugo — Jeanne était au pain sec dans le cabinet noir
     pages vues : Manuel de la parole/15/08 ; Grand âge et bas âge mêlés ; Victor Hugo - Carnets et dessins inédits ; Les Misérables/Tome 5/Livre 5/06 ; Correspondance de Victor Hugo/1825 ; Paris ou les sciences, les institutions et les mœurs au XIXe siècle/Le cabinet du docteur Gall ; Les Misérables (1908)/Tome 5/Livre 5/06
-  … 429, attente de 43 s
-✓ Paul Valéry | Le Cimetière marin |  (1933) | 144 vers
-✓ Charles Baudelaire | Réversibilité | Les Fleurs du mal (1861) | 25 vers
-✓ Leconte de Lisle | Le Rêve du jaguar | Poèmes barbares (1900) | 22 vers
+  écarté : Les Trophées/La belle Viole | José-Maria de Heredia | À vous troupe légère / Qui d’aile passagère / Par le monde volez… /  / JOACHIM DU BELLAY. /  / Accoudé
+  écarté : Anciens poètes français/Joachim du Bellay | Sainte-Beuve | Tu me croiras, Ronsard, bien que tu sois plus sage, / Et quelque peu encor, ce crois-je, plu
+  écarté : Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo | Charles Péguy | On se forge, /  / On s’égorge, / Par saint George ! /  / Par le roi ! /  / Le singe avec le léopard / Gagn
+  écarté : Divers jeux rustiques/D’un vanneur de bled aux vents | Joachim du Bellay | A vous, trouppe legere / Qui d’aile passagere / Par le monde volez, / Et d’un sifflant murmure / L
   … 429, attente de 42 s
+  écarté : La Pléiade française/03 | F. Brunetière | Adieu, ma Lyre, adieu les sons / De tes inutiles chansons, / …………………………… / J’ai trop à ces jeux 
+  écarté : Rabelais (Anatole France)/Suite de la vie de Rabelais - 1 | Anatole France | L’innocente victime, au terrestre séjour, / N’a vu que le printemps qui lui donna le jour. / R
+  écarté : Études de langue française/La Langue de la Pléïade | Charles Marty-Laveaux | Ô combien est heureuse… /  / Laissez la verde couleur… /  / Peletier me fist premier / Voir l’Ode, d
 ✗ Du Bellay — À vous, troupe légère
     pages vues : Les Trophées/La belle Viole ; Anciens poètes français/Joachim du Bellay ; Les Chefs-d’œuvre lyriques de Ronsard et de son école ; Œuvres complètes de Charles Péguy/Tome 4/Victor-Marie, Comte Hugo ; Divers jeux rustiques/D’un vanneur de bled aux vents ; La Pléiade française/03 ; Rabelais (Anatole France)/Suite de la vie de Rabelais - 1 ; L’Exilé (Abrantès)/4 ; Études de langue française/La Langue de la Pléïade
-  … 429, attente de 42 s
-✓ Paul Verlaine | Je suis venu, calme orphelin | Sagesse (1893) | 16 vers
-✓ Théophile Gautier | Premier Sourire du Printemps | Émaux et Camées (1890) | 32 vers
-✓ François de Malherbe | 02 | Les Chefs d’œuvre lyriques de Malherbe et de l’école classique (1908) | 40 vers
-✓ Gérard de Nerval | Vers dorés | Les Chimères (1856) | 14 vers
 
-100 poèmes écrits, 13 introuvables
+109 poèmes écrits, 11 introuvables
